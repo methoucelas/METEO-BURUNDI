@@ -14,7 +14,7 @@ async function listFavorites(userId) {
   return { items, total: items.length };
 }
 
-/** Ajoute une localite aux favoris (idempotent). */
+// Ajoute la localite aux favoris ET s'abonne automatiquement aux alertes
 async function addFavorite(userId, localityId) {
   const locality = await locationModel.findLocalityById(localityId);
   if (!locality) throw ApiError.notFound('Localité introuvable');
@@ -24,6 +24,15 @@ async function addFavorite(userId, localityId) {
   }
 
   await favoriteModel.add(userId, localityId);
+
+  // Abonnement automatique aux notifications de mauvaise meteo
+  try {
+    const notificationModel = require('../models/notificationModel');
+    await notificationModel.subscribe(userId, localityId);
+  } catch (err) {
+    console.warn('[Favorites] Abonnement notification échoué :', err.message);
+  }
+
   return { locality, total: await favoriteModel.countByUser(userId) };
 }
 

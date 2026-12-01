@@ -9,6 +9,7 @@
 
 const ApiError = require('../utils/ApiError');
 const { describeWeatherCode, degreesToCompass } = require('../utils/weatherCodes');
+const { toDateISO } = require('../utils/dateUtils');
 const openMeteoService = require('./openMeteoService');
 const weatherModel = require('../models/weatherModel');
 const locationModel = require('../models/locationModel');
@@ -281,6 +282,7 @@ async function getWeatherByLocality(localityId) {
       tomorrow: null,
       forecast: cached.map((f) => ({
         ...f,
+        date: toDateISO(f.date),
         weather_label: describeWeatherCode(f.weather_code).label,
         weather_category: describeWeatherCode(f.weather_code).category,
         rain_risk:

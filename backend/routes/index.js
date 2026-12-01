@@ -14,7 +14,18 @@ router.get('/', (req, res) => {
     success: true,
     message: 'API METEO-BURUNDI',
     data: {
-      modules: ['auth', 'locations', 'weather', 'forecast', 'analysis'],
+      modules: [
+        'auth',
+        'users',
+        'favorites',
+        'locations',
+        'weather',
+        'forecast',
+        'analysis',
+        'alerts',
+        'notifications',
+        'chat',
+      ],
     },
   });
 });
@@ -37,5 +48,14 @@ router.use('/forecasts', require('./forecastRoutes'));
 
 // Module 4 : analyse meteo (moteur a seuils + futur modele Python)
 router.use('/analysis', require('./aiRoutes'));
+
+// Module 7 : alertes meteo (mauvaises conditions, public)
+router.use('/alerts', require('./alertRoutes'));
+
+// Module 7 : notifications et abonnements (utilisateur connecte)
+router.use('/notifications', require('./notificationRoutes'));
+
+// Module 8 : chat (assistant local ou LLM)
+router.use('/chat', require('./chatRoutes'));
 
 module.exports = router;

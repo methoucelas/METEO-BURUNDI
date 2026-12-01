@@ -11,9 +11,23 @@ const express = require('express');
 const cors = require('cors');
 
 const { notFoundHandler, errorHandler } = require('./middleware/errorMiddleware');
+const {
+  helmetMiddleware,
+  globalLimiter,
+  authLimiter,
+  externalApiLimiter,
+  checkJwtSecret,
+} = require('./middleware/securityMiddleware');
 const routes = require('./routes');
 
 const app = express();
+
+app.disable('x-powered-by');
+
+// ---------- Securite ----------
+checkJwtSecret();
+app.use(helmetMiddleware);
+app.use(globalLimiter);
 
 // ---------- Global middlewares ----------
 app.use(
@@ -23,6 +37,17 @@ app.use(
 );
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
+
+// Limitation stricte : authentification (anti brute force)
+app.use('/api/auth', authLimiter);
+
+// Limitation des zones consommatrice de services externes (Open-Meteo, LLM)
+app.use('/api/weather', externalApiLimiter);
+app.use('/api/forecasts', externalApiLimiter);
+app.use('/api/analysis', externalApiLimiter);
+app.use('/api/alerts', externalApiLimiter);
+app.use('/api/notifications', externalApiLimiter);
+app.use('/api/chat', externalApiLimiter);
 
 // Journalisation simple des requetes en developpement
 if (process.env.NODE_ENV !== 'production') {

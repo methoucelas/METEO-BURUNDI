@@ -202,5 +202,65 @@ CREATE TABLE favorite_locations (
 ) ENGINE=InnoDB;
 
 -- ============================================
+-- 9. NOTIFICATION SUBSCRIPTIONS
+-- Abonnements aux alertes meteo d'une localite
+-- ============================================
+
+CREATE TABLE notification_subscriptions (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT UNSIGNED NOT NULL,
+    locality_id BIGINT UNSIGNED NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_subscription_user
+        FOREIGN KEY (user_id)
+        REFERENCES users(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT fk_subscription_locality
+        FOREIGN KEY (locality_id)
+        REFERENCES localities(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    UNIQUE KEY unique_subscription (user_id, locality_id)
+) ENGINE=InnoDB;
+
+-- ============================================
+-- 10. NOTIFICATIONS (alertes meteo generees)
+-- ============================================
+
+CREATE TABLE notifications (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT UNSIGNED NOT NULL,
+    locality_id BIGINT UNSIGNED NOT NULL,
+    alert_type VARCHAR(50) NOT NULL,
+    severity ENUM('info', 'warning', 'danger') NOT NULL DEFAULT 'warning',
+    title VARCHAR(200) NOT NULL,
+    message TEXT NOT NULL,
+    alert_date DATE NULL,
+    is_read TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_notification_user
+        FOREIGN KEY (user_id)
+        REFERENCES users(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT fk_notification_locality
+        FOREIGN KEY (locality_id)
+        REFERENCES localities(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    UNIQUE KEY unique_notification
+        (user_id, locality_id, alert_type, alert_date),
+
+    INDEX idx_notification_user_read (user_id, is_read)
+) ENGINE=InnoDB;
+
+-- ============================================
 -- END OF DATABASE
 -- ============================================
