@@ -1,4 +1,5 @@
 import api from './api';
+import { crud } from './adminService';
 
 const unwrap = (res) => res.data?.data ?? res.data;
 const unwrapList = (res) => {
@@ -10,16 +11,17 @@ const unwrapList = (res) => {
 
 // Les routes de géolocalisation sont montées sous /api/locations
 export const provincesService = {
-  list: () => api.get('/locations/provinces').then(unwrapList),
+  ...crud('/locations/provinces'),
 };
 export const communesService = {
+  ...crud('/locations/communes'),
   list: (provinceId) =>
     api
       .get('/locations/communes', { params: provinceId ? { province_id: provinceId } : {} })
       .then(unwrapList),
 };
 export const localitiesService = {
-  list: () => api.get('/locations/localities').then(unwrapList),
+  ...crud('/locations/localities'),
   get: (id) => api.get(`/locations/localities/${id}`).then(unwrap),
 };
 

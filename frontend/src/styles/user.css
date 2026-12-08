@@ -602,6 +602,41 @@
 .u-daycard .d-min { font-size: 0.9rem; color: rgba(255, 255, 255, 0.75); }
 .u-daycard .d-pop { font-size: 0.75rem; color: rgba(255, 255, 255, 0.8); }
 
+/* ---------------- Prévisions de pluie (7 jours) ---------------- */
+.u-rain-week {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.u-rain-day {
+  position: relative;
+  overflow: hidden;
+  background: var(--u-glass-2);
+  border: 2px solid transparent;
+  border-radius: var(--u-r);
+  padding: 14px 8px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.u-rain-day.risk { border-color: var(--u-blue); }
+.u-rain-day .r-name { font-size: 1rem; font-weight: 700; }
+.u-rain-day .r-date { font-size: 0.72rem; color: rgba(255, 255, 255, 0.7); }
+.u-rain-day .r-pop { font-size: 0.78rem; font-weight: 700; color: var(--u-blue); }
+.u-rain-day .r-mm { font-size: 0.85rem; font-weight: 800; color: var(--u-yellow); }
+.u-rain-day .r-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--u-blue-strong);
+  border-radius: 0 4px 4px 0;
+  transition: width 0.3s;
+}
+
 /* ---------------- Tableau ---------------- */
 .u-table-wrap { overflow-x: auto; }
 .u-table { width: 100%; border-collapse: collapse; min-width: 460px; }
@@ -797,6 +832,22 @@
   color: rgba(255, 255, 255, 0.75);
 }
 .u-profile-name { font-size: 1.6rem; font-weight: 800; margin: 6px 0 2px; }
+.u-profile-photo.sm { width: 72px; height: 72px; font-size: 0.9rem; }
+.u-profile-photo.sm img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+
+/* Édition de la photo dans le modal de profil */
+.u-photo-edit {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  background: var(--u-glass-2);
+  border-radius: var(--u-r-sm);
+}
+.u-photo-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.u-photo-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.u-photo-ok { font-size: 0.78rem; color: var(--u-yellow); font-weight: 700; }
+.u-photo-err { font-size: 0.78rem; color: var(--u-red); font-weight: 700; }
 .u-profile-meta {
   display: flex;
   flex-direction: column;

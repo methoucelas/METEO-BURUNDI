@@ -10,7 +10,7 @@ import useResource from '../../hooks/useResource';
 import * as favoritesService from '../../services/favoritesService';
 import { getCurrentByCoords, getWeatherByLocality } from '../../services/weatherService';
 import { fmtNum, formatTemp } from '../../utils/format';
-import { kindOfCode } from '../../utils/weather';
+import { dayShort, kindOfCode, shortDate } from '../../utils/weather';
 
 /** Cherche une localité par nom (localité, commune ou province) — insensible à la casse. */
 function resolveLocality(name, localities) {
@@ -118,6 +118,10 @@ export default function Locality() {
     { label: 'Vent', value: current ? Math.round(current.wind_speed) : '—', unit: 'km/h' },
     { label: 'Pression', value: current ? Math.round(current.pressure) : '—', unit: 'hPa' },
   ];
+
+  // Prévisions de pluie : aujourd'hui → 7 jours (forecast renvoyé par /weather/locality)
+  const rainDays = (w?.forecast || []).slice(0, 7);
+  const maxRain = Math.max(...rainDays.map((d) => d.expected_rainfall ?? 0), 1);
 
   if (loading && !chain) {
     return (
@@ -231,6 +235,34 @@ export default function Locality() {
           <StatCard key={k.label} label={k.label} value={k.value} unit={k.unit} />
         ))}
       </div>
+
+      {/* Prévisions de pluie — 7 jours (à partir d'aujourd'hui) */}
+      {rainDays.length > 0 && (
+        <GlassCard>
+          <h2 className="u-card-title">Prévisions de pluie · 7 jours</h2>
+          <p className="u-note" style={{ marginTop: 4 }}>
+            À partir d'aujourd'hui jusqu'à 7 jours · {chain?.commune}
+          </p>
+          <div className="u-rain-week">
+            {rainDays.map((d) => (
+              <div key={d.date} className={d.rain_risk ? 'u-rain-day risk' : 'u-rain-day'}>
+                <strong className="r-name">{dayShort(d.date)}</strong>
+                <span className="r-date">{shortDate(d.date)}</span>
+                <WeatherIcon kind={kindOfCode(d.weather_code)} size={42} />
+                <span className="r-pop">{d.rain_probability ?? '—'} % pluie</span>
+                <span className="r-mm">{fmtNum(d.expected_rainfall)} mm</span>
+                <span
+                  className="r-bar"
+                  aria-hidden="true"
+                  style={{
+                    width: `${Math.min(100, Math.round(((d.expected_rainfall ?? 0) / maxRain) * 100))}%`,
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+        </GlassCard>
+      )}
 
       {/* Localités voisines */}
       <GlassCard>

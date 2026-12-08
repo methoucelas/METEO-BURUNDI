@@ -1,13 +1,16 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Mail, MapPin, Pencil, User } from 'lucide-react';
+import { Camera, Mail, MapPin, Pencil, Trash2, User } from 'lucide-react';
 import FormField from '../../components/user/FormField';
 import Modal from '../../components/user/Modal';
 import { useAuth } from '../../context/AuthContext';
 import { useUserPrefs } from '../../context/UserPrefsContext';
 import { assetUrl } from '../../services/api';
+import { deletePhoto, uploadPhoto } from '../../services/authService';
 
-/** Profil en lecture seule + bouton d'édition ouvrant un modal. */
+const MAX_SIZE = 5 * 1024 * 1024; // 5 Mo (limite backend multer)
+
+/** Profil en lecture seule + bouton d'édition ouvrant un modal (infos + photo). */
 export default function Profile() {
   const navigate = useNavigate();
   const { user, updateUser } = useAuth();
@@ -20,10 +23,17 @@ export default function Profile() {
     localityId: locality?.id ?? null,
   });
 
+  // Photo de profil (upload / suppression)
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoMsg, setPhotoMsg] = useState('');
+  const [photoErr, setPhotoErr] = useState('');
+  const [photoPreview, setPhotoPreview] = useState(null); // apercu d'un nouveau choix
+  const fileRef = useRef(null);
+
   const fullName = user?.full_name || '—';
   const email = user?.email || '—';
   const place = locality ? `${locality.name}, ${locality.commune} · ${locality.province}` : localityLabel;
-  const photo = assetUrl(user?.photo);
+  const photo = photoPreview || assetUrl(user?.photo);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -34,6 +44,9 @@ export default function Profile() {
       email: user?.email || '',
       localityId: locality?.id ?? null,
     });
+    setPhotoMsg('');
+    setPhotoErr('');
+    setPhotoPreview(null);
     setOpen(true);
   };
 
@@ -44,6 +57,53 @@ export default function Profile() {
     if (form.localityId) setLocality(Number(form.localityId));
     setOpen(false);
     navigate('/user');
+  };
+
+  /** Choix d'une nouvelle photo : validation puis envoi immédiat. */
+  const pickPhoto = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setPhotoMsg('');
+    setPhotoErr('');
+    if (!file.type.startsWith('image/')) {
+      setPhotoErr('Seules les images sont acceptées (JPEG, PNG, WebP ou GIF).');
+      return;
+    }
+    if (file.size > MAX_SIZE) {
+      setPhotoErr('Image trop volumineuse (5 Mo maximum).');
+      return;
+    }
+
+    setPhotoBusy(true);
+    try {
+      const updated = await uploadPhoto(file);
+      setPhotoPreview(assetUrl(updated.photo));
+      updateUser({ photo: updated.photo });
+      setPhotoMsg('Photo de profil mise à jour');
+    } catch (err) {
+      setPhotoErr(err.response?.data?.message || err.message);
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  /** Supprime la photo de profil (aperçu + bouton en-tête mis à jour). */
+  const removePhoto = async () => {
+    setPhotoMsg('');
+    setPhotoErr('');
+    setPhotoBusy(true);
+    try {
+      const updated = await deletePhoto();
+      setPhotoPreview(null);
+      updateUser({ photo: updated.photo });
+      setPhotoMsg('Photo de profil supprimée');
+    } catch (err) {
+      setPhotoErr(err.response?.data?.message || err.message);
+    } finally {
+      setPhotoBusy(false);
+    }
   };
 
   return (
@@ -81,7 +141,7 @@ export default function Profile() {
         </button>
       </div>
 
-      {/* ---------- Modal d'édition ---------- */}
+      {/* ---------- Modal d'édition (infos + photo) ---------- */}
       <Modal
         open={open}
         onClose={() => setOpen(false)}
@@ -97,6 +157,47 @@ export default function Profile() {
           </div>
         }
       >
+        {/* Photo de profil dans la modale */}
+        <div className="u-photo-edit">
+          <span className="u-profile-photo sm" aria-hidden="true">
+            {photo ? <img src={photo} alt="" /> : <User size={30} />}
+          </span>
+          <div className="u-photo-actions">
+            <div className="u-photo-btns">
+              <button
+                type="button"
+                className="u-btn outline sm"
+                disabled={photoBusy}
+                onClick={() => fileRef.current?.click()}
+              >
+                <Camera size={15} aria-hidden="true" />
+                {photoBusy ? 'Envoi…' : user?.photo ? 'Changer la photo' : 'Ajouter une photo'}
+              </button>
+              {user?.photo && (
+                <button
+                  type="button"
+                  className="u-btn ghost sm"
+                  disabled={photoBusy}
+                  onClick={removePhoto}
+                >
+                  <Trash2 size={15} aria-hidden="true" />
+                  Supprimer
+                </button>
+              )}
+            </div>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              className="u-sr-only"
+              onChange={pickPhoto}
+            />
+            <small className="u-note">JPEG, PNG, WebP ou GIF · 5 Mo maximum.</small>
+            {photoMsg && <small className="u-photo-ok" role="status">{photoMsg}</small>}
+            {photoErr && <small className="u-photo-err" role="alert">{photoErr}</small>}
+          </div>
+        </div>
+
         <form id="profile-form" className="u-col" onSubmit={save}>
           <FormField label="Nom complet">
             <input value={form.fullName} onChange={set('fullName')} minLength={3} required />
