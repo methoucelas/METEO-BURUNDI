@@ -15,6 +15,7 @@ function notFoundHandler(req, res) {
  * Place en dernier dans app.use().
  */
 // eslint-disable-next-line no-unused-vars
+
 function errorHandler(err, req, res, next) {
   if (err instanceof ApiError) {
     return error(res, err.statusCode, err.message, err.errors);
@@ -23,6 +24,15 @@ function errorHandler(err, req, res, next) {
   // Erreurs de syntaxe JSON / corps de requete (Express 5)
   if (err && (err.type === 'entity.parse.failed' || err.status === 400)) {
     return error(res, 400, 'Corps JSON invalide');
+  }
+
+  // Erreurs d'upload (multer) : taille / fichier absent
+  if (err && err.name === 'MulterError') {
+    const msg =
+      err.code === 'LIMIT_FILE_SIZE'
+        ? 'Fichier trop volumineux (5 Mo maximum)'
+        : `Erreur d'upload : ${err.message}`;
+    return error(res, 400, msg);
   }
 
   // Erreurs MySQL (contraintes uniques, etc.)

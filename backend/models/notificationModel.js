@@ -108,6 +108,12 @@ async function countNotifications(userId, { unreadOnly = false } = {}) {
   return rows[0].total;
 }
 
+/** Nombre total de notifications (tous utilisateurs) — statistiques admin. */
+async function countAll() {
+  const rows = await query('SELECT COUNT(*) AS total FROM notifications');
+  return rows[0].total;
+}
+
 async function markAsRead(userId, notificationId) {
   const result = await query(
     'UPDATE notifications SET is_read = 1 WHERE id = ? AND user_id = ?',
@@ -132,6 +138,7 @@ module.exports = {
   insertIfNew,
   listNotifications,
   countNotifications,
+  countAll,
   markAsRead,
   markAllAsRead,
 };

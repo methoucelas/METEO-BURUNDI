@@ -58,4 +58,7 @@ router.use('/notifications', require('./notificationRoutes'));
 // Module 8 : chat (assistant local ou LLM)
 router.use('/chat', require('./chatRoutes'));
 
+// Module 9 : administration (statistiques + parametres)
+router.use('/admin', require('./adminRoutes'));
+
 module.exports = router;

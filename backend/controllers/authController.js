@@ -7,6 +7,7 @@
 const asyncHandler = require('../utils/asyncHandler');
 const { success } = require('../utils/responseHelper');
 const { requireString } = require('../utils/validator');
+const ApiError = require('../utils/ApiError');
 const authService = require('../services/authService');
 
 const register = asyncHandler(async (req, res) => {
@@ -34,13 +35,27 @@ const getMe = asyncHandler(async (req, res) => {
 const updateMe = asyncHandler(async (req, res) => {
   const full_name =
     req.body.full_name !== undefined ? requireString(req.body.full_name, 'full_name', { min: 3, max: 150 }) : null;
+  const email =
+    req.body.email !== undefined ? requireString(req.body.email, 'email', { max: 150 }).toLowerCase() : null;
 
   const user = await authService.updateMe(req.user.id, {
     full_name,
+    email,
     current_password: req.body.current_password || null,
     new_password: req.body.new_password || null,
   });
   success(res, user, 'Profil mis à jour');
 });
 
-module.exports = { register, login, getMe, updateMe };
+const uploadPhoto = asyncHandler(async (req, res) => {
+  if (!req.file) throw ApiError.badRequest('Aucun fichier reçu (champ « photo » attendu)');
+  const user = await authService.setPhoto(req.user.id, req.file.filename);
+  success(res, user, 'Photo de profil mise à jour');
+});
+
+const deletePhoto = asyncHandler(async (req, res) => {
+  const user = await authService.removePhoto(req.user.id);
+  success(res, user, 'Photo de profil supprimée');
+});
+
+module.exports = { register, login, getMe, updateMe, uploadPhoto, deletePhoto };

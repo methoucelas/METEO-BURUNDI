@@ -7,7 +7,7 @@
 const { query } = require('../config/database');
 
 const PUBLIC_FIELDS =
-  'id, full_name, email, role, status, created_at, updated_at';
+  'id, full_name, email, role, status, photo, created_at, updated_at';
 
 async function findByEmail(email) {
   const rows = await query(`SELECT * FROM users WHERE email = ?`, [email]);
@@ -86,6 +86,11 @@ async function updateProfile(id, { fullName }) {
   return findById(id);
 }
 
+async function updateEmail(id, email) {
+  await query('UPDATE users SET email = ? WHERE id = ?', [email, id]);
+  return findById(id);
+}
+
 async function updatePassword(id, hashedPassword) {
   await query('UPDATE users SET password = ? WHERE id = ?', [hashedPassword, id]);
   return true;
@@ -98,6 +103,12 @@ async function updateRole(id, role) {
 
 async function updateStatus(id, status) {
   await query('UPDATE users SET status = ? WHERE id = ?', [status, id]);
+  return findById(id);
+}
+
+/** Enregistre (ou supprime : photo = null) la photo de profil. */
+async function updatePhoto(id, photo) {
+  await query('UPDATE users SET photo = ? WHERE id = ?', [photo, id]);
   return findById(id);
 }
 
@@ -114,8 +125,10 @@ module.exports = {
   count,
   create,
   updateProfile,
+  updateEmail,
   updatePassword,
   updateRole,
   updateStatus,
+  updatePhoto,
   remove,
 };

@@ -7,6 +7,7 @@
 const express = require('express');
 const authController = require('../controllers/authController');
 const { protect } = require('../middleware/authMiddleware');
+const { upload } = require('../middleware/uploadMiddleware');
 
 const router = express.Router();
 
@@ -19,5 +20,9 @@ router.post('/login', authController.login);
 // Profil de l'utilisateur connecte
 router.get('/me', protect, authController.getMe);
 router.put('/me', protect, authController.updateMe);
+
+// Photo de profil (stockee en base + fichier dans /uploads/avatars)
+router.post('/me/photo', protect, upload.single('photo'), authController.uploadPhoto);
+router.delete('/me/photo', protect, authController.deletePhoto);
 
 module.exports = router;

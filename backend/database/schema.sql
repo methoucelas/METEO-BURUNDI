@@ -22,6 +22,7 @@ CREATE TABLE users (
     role ENUM('user', 'admin') NOT NULL DEFAULT 'user',
     status ENUM('active', 'inactive', 'suspended')
         NOT NULL DEFAULT 'active',
+    photo VARCHAR(255) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP
@@ -259,6 +260,17 @@ CREATE TABLE notifications (
         (user_id, locality_id, alert_type, alert_date),
 
     INDEX idx_notification_user_read (user_id, is_read)
+) ENGINE=InnoDB;
+
+-- ============================================
+-- 11. SETTINGS (parametres de l'application)
+-- Stockage cle/valeur pour les reglages administrateur
+-- ============================================
+
+CREATE TABLE settings (
+    setting_key VARCHAR(64) NOT NULL PRIMARY KEY,
+    setting_value TEXT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
 -- ============================================

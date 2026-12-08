@@ -7,6 +7,8 @@
 
 require('dotenv').config();
 
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 
@@ -66,6 +68,11 @@ app.get('/', (req, res) => {
   });
 });
 
+// ---------- Fichiers statiques (photos de profil) ----------
+const uploadsDir = path.join(__dirname, 'uploads', 'avatars');
+fs.mkdirSync(uploadsDir, { recursive: true });
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
 app.use('/api', routes);
 
 // ---------- Erreurs ----------
@@ -77,16 +84,24 @@ const PORT = Number(process.env.PORT) || 3000;
 
 async function start() {
   try {
-    const { testConnection } = require('./config/database');
+    const { testConnection, query } = require('./config/database');
     await testConnection();
-    console.log('✅ Connexion MySQL établie');
+    console.log('Connexion MySQL établie');
+
+    // Migration legere : colonne photo (ignoree si elle existe deja)
+    try {
+      await query('ALTER TABLE users ADD COLUMN photo VARCHAR(255) NULL AFTER status');
+      console.log('Colonne users.photo ajoutée');
+    } catch (err) {
+      if (err.code !== 'ER_DUP_COLUMN_NAME' && err.errno !== 1060) throw err;
+    }
   } catch (err) {
-    console.warn('⚠️  MySQL inaccessible :', err.message);
+    console.warn(' MySQL inaccessible :', err.message);
     console.warn('   Le serveur démarre quand même (certaines routes seront indisponibles).');
   }
 
   app.listen(PORT, () => {
-    console.log(`🚀 Serveur METEO-BURUNDI démarré sur http://localhost:${PORT}`);
+    console.log(`Serveur METEO-BURUNDI démarré sur http://localhost:${PORT}`);
   });
 }
 

@@ -1,0 +1,959 @@
+/* ============================================================
+   METEO-BURUNDI — Design system utilisateur (espace simple)
+   Référence : maquettes du dossier "UI user references"
+   Fond dégradé sombre, panneaux verre (aplats rgba blancs),
+   primaire vert #1F6F4A, accent jaune #FFD866,
+   police M PLUS 1p (400/700/800).
+   Tout est scopé sous .user-app pour ne pas fuiter dans l'admin.
+   ============================================================ */
+
+.user-app {
+  /* Palette */
+  --u-green: #1f6f4a;
+  --u-green-dark: #175839;
+  --u-yellow: #ffd866;
+  --u-yellow-soft: rgba(255, 216, 102, 0.2);
+  --u-gold: #ffc233;
+  --u-orange: #ffb21e;
+  --u-orange-map: #e89a00;
+  --u-blue: #6fc3ff;
+  --u-blue-strong: #2aa8ff;
+  --u-blue-pin: #2a8fe0;
+  --u-blue-chat: #1f5f99;
+  --u-cloud: #bfe3ff;
+  --u-red: #ff6b4a;
+  --u-danger: #9b2c1c;
+  --u-nav: #4a5d68;
+  --u-pin: #2c4353;
+  --u-text: #fff;
+  --u-text-dark: #1d2f3d;
+  --u-placeholder: #e3e9ed;
+
+  /* Surfaces verre (aucun backdrop-filter dans les maquettes) */
+  --u-glass-0: rgba(255, 255, 255, 0.1);
+  --u-glass-1: rgba(255, 255, 255, 0.14);
+  --u-glass-2: rgba(255, 255, 255, 0.16);
+  --u-glass-3: rgba(255, 255, 255, 0.18);
+
+  /* Formes */
+  --u-r-lg: 40px;
+  --u-r: 26px;
+  --u-r-sm: 22px;
+  --u-r-field: 14px;
+
+  min-height: 100vh;
+  font-family: 'M PLUS 1p', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--u-text);
+  /* Fond : photo "background user UI" + voile dégradé sombre (lisibilité) */
+  background:
+    linear-gradient(
+      180deg,
+      rgba(16, 30, 45, 0.78) 0%,
+      rgba(45, 66, 78, 0.6) 45%,
+      rgba(38, 58, 44, 0.62) 78%,
+      rgba(14, 28, 14, 0.82) 100%
+    ),
+    url('../assets/images/background-user.jpg') center / cover no-repeat,
+    #16293d;
+  padding: 32px 20px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fond fixe (parallaxe) sur grand écran seulement — iOS gère mal `fixed` */
+@media (min-width: 900px) {
+  .user-app {
+    background-attachment: fixed, scroll, scroll;
+  }
+}
+
+/* Neutralise les styles globaux admin dans l'espace utilisateur */
+.user-app a { color: inherit; text-decoration: none; }
+.user-app h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.01em; margin: 0; }
+.user-app h3 { font-size: 1.05rem; font-weight: 700; margin: 0; }
+.user-app label { color: var(--u-text); font-size: 0.85rem; font-weight: 700; }
+.user-app input,
+.user-app select,
+.user-app textarea {
+  background: #fff;
+  color: var(--u-text-dark);
+  border: 1.5px solid transparent;
+  border-radius: var(--u-r-field);
+  padding: 12px 14px;
+  min-height: 44px;
+  font: inherit;
+  font-size: 0.95rem;
+  width: 100%;
+}
+.user-app input:focus,
+.user-app select:focus,
+.user-app textarea:focus {
+  outline: none;
+  border-color: var(--u-yellow);
+  box-shadow: 0 0 0 3px rgba(255, 216, 102, 0.25);
+}
+.user-app input::placeholder { color: #94a3b8; }
+.user-app input[type='checkbox'] {
+  width: auto;
+  min-height: auto;
+  padding: 0;
+  accent-color: var(--u-green);
+}
+.user-app th { color: var(--u-placeholder); background: rgba(255, 255, 255, 0.08); border-bottom: 1px solid rgba(255, 255, 255, 0.18); }
+.user-app td { border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+
+/* ---------------- Layout ---------------- */
+.u-container {
+  max-width: 1180px;
+  margin: 0 auto;
+  background: rgba(12, 24, 34, 0.42);
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--u-r-lg);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  box-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.75);
+}
+
+.u-main {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.u-footer {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.65);
+  text-align: center;
+  padding-top: 4px;
+}
+
+.u-note { font-size: 0.75rem; color: rgba(255, 255, 255, 0.7); }
+
+.u-page-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.u-page-head p { font-size: 0.9rem; color: rgba(255, 255, 255, 0.75); }
+
+/* ---------------- Barre de navigation (en-tête) ---------------- */
+.u-nav {
+  font-family: inherit;
+  color: var(--u-text);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 24px;
+  padding: 14px;
+}
+
+.u-nav-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+
+.u-nav-btn {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.15s;
+}
+.u-nav-btn:hover { background: rgba(255, 255, 255, 0.34); }
+
+.u-nav-loc {
+  font-weight: 700;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.u-nav-loc:hover { color: var(--u-yellow); }
+
+.u-search {
+  position: relative;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.u-search input {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  border: 0;
+  border-radius: 22px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 20px;
+}
+.u-search input::placeholder { color: var(--u-placeholder); }
+.u-search input:focus { box-shadow: 0 0 0 3px rgba(255, 216, 102, 0.35); }
+
+.u-search-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: #fff;
+  color: var(--u-text-dark);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  z-index: 30;
+  max-height: 280px;
+  overflow-y: auto;
+}
+.u-search-pop .pop-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  padding: 10px 14px 4px;
+}
+.u-search-pop button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.u-search-pop button:hover { background: #f1f5f9; }
+.u-search-pop .empty { padding: 14px; font-size: 0.85rem; color: #64748b; }
+
+.u-unit {
+  min-width: 64px;
+  height: 44px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.u-unit:hover { background: rgba(255, 255, 255, 0.26); }
+
+.u-badge-dot {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--u-red);
+}
+
+.u-avatar {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--u-yellow);
+  color: var(--u-text-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+.u-avatar:hover { filter: brightness(1.06); }
+
+/* ---------------- Menu latéral caché (sidebar) ---------------- */
+.u-side-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 12, 18, 0.55);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s;
+  z-index: 60;
+}
+.u-side-overlay.show { opacity: 1; visibility: visible; }
+
+.u-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 288px;
+  max-width: 86vw;
+  z-index: 61;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 16px;
+  background: rgba(17, 31, 43, 0.94);
+  backdrop-filter: blur(20px) saturate(125%);
+  -webkit-backdrop-filter: blur(20px) saturate(125%);
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 30px 0 70px -34px rgba(0, 0, 0, 0.9);
+  transform: translateX(-104%);
+  visibility: hidden;
+  transition: transform 0.28s ease, visibility 0.28s;
+  overflow-y: auto;
+}
+.u-sidebar.open { transform: translateX(0); visibility: visible; }
+
+.u-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+.u-side-brand {
+  display: flex;
+  flex-direction: column;
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.u-side-brand small {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--u-yellow);
+}
+
+.u-side-nav { display: flex; flex-direction: column; gap: 4px; }
+.u-side-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+  transition: background 0.15s, color 0.15s;
+}
+.u-side-link svg { flex-shrink: 0; }
+.u-side-link:hover { background: rgba(255, 255, 255, 0.12); color: var(--u-yellow); }
+.u-side-link.active { background: var(--u-green); color: #fff; }
+.u-side-link.active:hover { color: #fff; background: var(--u-green-dark); }
+
+/* Ligne "Localités" : bouton ouvrant le sélecteur intégré */
+.u-side-pick {
+  width: 100%;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.u-side-pick .u-side-chev {
+  margin-left: auto;
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+.u-side-pick[aria-expanded='true'] .u-side-chev { transform: rotate(180deg); }
+
+/* Sélecteur province → commune → localité dans le sidebar */
+.u-side-selects {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 2px 0 8px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+}
+.u-side-selects select {
+  min-height: 42px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+}
+.u-side-selects .u-btn { margin-top: 2px; }
+
+.u-side-foot {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.7);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  word-break: break-word;
+}
+.u-side-foot b { font-size: 0.85rem; color: #fff; }
+
+/* Déconnexion en bas du sidebar → page de connexion */
+.u-side-logout {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.u-side-logout:hover {
+  background: var(--u-danger);
+  border-color: var(--u-danger);
+}
+
+/* ---------------- Navigation basse (mobile) ---------------- */
+.u-bottomnav {
+  display: none;
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  background: rgba(17, 31, 43, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 22px;
+  padding: 6px;
+  gap: 2px;
+  z-index: 40;
+  box-shadow: 0 16px 40px -18px rgba(0, 0, 0, 0.7);
+}
+.u-bottomnav a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 2px;
+  border-radius: 16px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.75);
+  min-height: 52px;
+}
+.u-bottomnav a.active { background: var(--u-green); color: #fff; }
+
+/* ---------------- Cartes verre ---------------- */
+.u-card {
+  background: var(--u-glass-1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--u-r);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.u-card.soft { background: var(--u-glass-2); }
+.u-card.strong { background: var(--u-glass-3); }
+.u-card.plain { background: var(--u-glass-1); }
+
+.u-card-title { font-size: 1.1rem; font-weight: 700; }
+
+/* ---------------- Grilles ---------------- */
+.u-row { display: flex; flex-wrap: wrap; gap: 14px; }
+.u-row-22 { display: flex; flex-wrap: wrap; gap: 24px; }
+.u-grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+.u-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+.u-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.u-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.u-grow-2 { flex: 2 1 520px; }
+.u-grow-1 { flex: 1 1 300px; }
+
+/* ---------------- KPI ---------------- */
+.u-kpi {
+  background: var(--u-glass-1);
+  border-radius: var(--u-r);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.u-kpi .k-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.75);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.u-kpi .k-value { font-size: 2.1rem; font-weight: 800; line-height: 1.1; }
+.u-kpi .k-value small { font-size: 0.95rem; font-weight: 700; }
+
+/* ---------------- Boutons ---------------- */
+.u-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 22px;
+  border-radius: var(--u-r-sm);
+  border: 1px solid transparent;
+  background: var(--u-green);
+  color: #fff;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+.u-btn:hover { background: var(--u-green-dark); transform: translateY(-1px); }
+.u-btn.block { width: 100%; }
+.u-btn.outline { background: transparent; border-color: rgba(255, 255, 255, 0.55); }
+.u-btn.outline:hover { background: rgba(255, 255, 255, 0.14); }
+.u-btn.danger { background: var(--u-danger); }
+.u-btn.danger:hover { background: #7d2416; }
+.u-btn.yellow { background: transparent; border-color: var(--u-yellow); color: var(--u-yellow); }
+.u-btn.yellow:hover { background: var(--u-yellow-soft); }
+.u-btn.sm { min-height: 44px; padding: 8px 16px; font-size: 0.88rem; }
+
+/* ---------------- Bandeau alerte ---------------- */
+.u-alert {
+  background: var(--u-yellow-soft);
+  border: 1px solid var(--u-yellow);
+  border-radius: 20px;
+  padding: 14px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+.u-alert.outline { background: transparent; }
+.u-alert a, .u-alert .u-link {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.u-alert a:hover { color: var(--u-yellow); }
+
+/* ---------------- Onglets (Aujourd'hui / Demain / 7 jours) ---------------- */
+.u-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.u-tabs a { min-height: 44px; display: flex; align-items: center; }
+.u-tabs a:hover { color: var(--u-yellow); }
+.u-tabs a.active { text-decoration: underline; text-underline-offset: 10px; }
+
+/* ---------------- Carte météo principale ---------------- */
+.u-weather-hero { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.u-temp-xl { font-size: 4.5rem; font-weight: 800; line-height: 1; }
+.u-temp-lg { font-size: 3.6rem; font-weight: 800; line-height: 1; }
+.u-meta { font-size: 0.82rem; line-height: 1.8; color: rgba(255, 255, 255, 0.9); }
+
+/* ---------------- Carte jour ---------------- */
+.u-daycard {
+  flex: 1 0 82px;
+  background: var(--u-glass-2);
+  border: 2px solid transparent;
+  border-radius: var(--u-r);
+  padding: 16px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+.u-daycard:hover { background: var(--u-glass-3); }
+.u-daycard.selected { border-color: var(--u-yellow); }
+.u-daycard .d-name { font-size: 1.1rem; font-weight: 700; }
+.u-daycard .d-max { font-size: 1.75rem; font-weight: 800; }
+.u-daycard .d-min { font-size: 0.9rem; color: rgba(255, 255, 255, 0.75); }
+.u-daycard .d-pop { font-size: 0.75rem; color: rgba(255, 255, 255, 0.8); }
+
+/* ---------------- Tableau ---------------- */
+.u-table-wrap { overflow-x: auto; }
+.u-table { width: 100%; border-collapse: collapse; min-width: 460px; }
+.u-table th {
+  text-align: left;
+  padding: 12px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.u-table td { padding: 12px; font-size: 0.92rem; }
+.u-table tbody tr:first-child td { background: var(--u-glass-1); }
+
+/* ---------------- Favoris ---------------- */
+.u-fav {
+  background: var(--u-glass-2);
+  border-radius: var(--u-r);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.u-fav .f-name { font-size: 1.2rem; font-weight: 700; }
+.u-fav .f-prov { font-size: 0.82rem; color: rgba(255, 255, 255, 0.75); }
+.u-fav .f-temp { font-size: 2.6rem; font-weight: 800; }
+.u-fav .u-btn { margin-top: 6px; }
+
+/* ---------------- Chat ---------------- */
+.u-chat {
+  min-height: 620px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--u-glass-1);
+  border-radius: var(--u-r);
+  padding: 22px;
+}
+.u-bubble {
+  max-width: 520px;
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+.u-bubble.user { align-self: flex-end; background: var(--u-blue-chat); }
+.u-bubble.bot { align-self: flex-start; }
+.u-suggestions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.u-suggestions button {
+  border: 1px solid var(--u-yellow);
+  background: transparent;
+  color: var(--u-yellow);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  border-radius: 18px;
+  padding: 10px 16px;
+  min-height: 44px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.u-suggestions button:hover { background: var(--u-yellow-soft); }
+.u-chat-input {
+  display: flex;
+  gap: 10px;
+}
+.u-chat-input input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border: 0;
+  border-radius: 24px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 20px;
+}
+.u-chat-input input::placeholder { color: var(--u-placeholder); }
+
+/* ---------------- Carte interactive (Burundi) ---------------- */
+.u-map {
+  position: relative;
+  max-width: 520px;
+  margin: 0 auto;
+  width: 100%;
+}
+.u-map svg { width: 100%; height: auto; display: block; }
+.u-map-tall { aspect-ratio: 520 / 620; max-height: 620px; }
+.u-map-tall svg { height: 100%; }
+.u-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: var(--u-pin);
+  color: #fff;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, background 0.15s;
+}
+.u-pin:hover { background: #375066; }
+.u-pin.selected { border-color: var(--u-yellow); }
+.u-pin .p-val { color: var(--u-yellow); font-weight: 800; }
+
+/* ---------------- Graphiques ---------------- */
+.u-chart { width: 100%; height: auto; display: block; }
+.u-chart-label { font-size: 11px; fill: rgba(255, 255, 255, 0.85); font-family: inherit; }
+.u-chart-value { font-size: 12px; font-weight: 700; fill: #fff; font-family: inherit; }
+
+/* ---------------- Jauge / Donut ---------------- */
+.u-gauge { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.u-gauge .g-main { font-size: 2.5rem; font-weight: 800; }
+.u-gauge .g-sub { font-size: 0.85rem; color: rgba(255, 255, 255, 0.8); }
+
+.u-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.8rem; color: rgba(255, 255, 255, 0.9); }
+.u-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.u-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+/* ---------------- Soleil & Lune ---------------- */
+.u-sunrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.u-sunrow b { display: block; }
+
+/* ---------------- Formulaire profil ---------------- */
+.u-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; align-items: end; }
+.u-form .full { grid-column: 1 / -1; }
+.u-field { display: flex; flex-direction: column; gap: 6px; }
+.u-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.u-check input { width: 20px; height: 20px; min-height: auto; }
+
+/* Ligne de case à cocher : libellé à gauche, case à droite (maquette 08) */
+.u-check-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.u-check-row input {
+  width: 24px;
+  height: 24px;
+  min-height: auto;
+  padding: 0;
+  accent-color: var(--u-green);
+}
+
+/* ---------------- Profil : aperçu + modal ---------------- */
+.u-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  padding: 8px 0 4px;
+}
+.u-profile-photo {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--u-yellow);
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.9);
+}
+.u-profile-photo.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.75);
+}
+.u-profile-name { font-size: 1.6rem; font-weight: 800; margin: 6px 0 2px; }
+.u-profile-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.88);
+}
+.u-profile-meta span { display: inline-flex; align-items: center; gap: 8px; }
+.u-profile-meta svg { color: var(--u-yellow); flex-shrink: 0; }
+
+.u-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 12, 18, 0.66);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 80;
+}
+.u-modal {
+  width: min(480px, 100%);
+  max-height: 88vh;
+  overflow-y: auto;
+  background: rgba(20, 34, 46, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 26px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.9);
+}
+.u-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.u-modal-head h3 { font-size: 1.1rem; font-weight: 800; margin: 0; }
+.u-modal-close {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.u-modal-close:hover { background: rgba(255, 255, 255, 0.3); }
+.u-modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+/* Avatar de l'en-tête : photo de profil quand elle existe */
+.u-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+
+/* ---------------- Utilitaires ---------------- */
+.u-center { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.u-col { display: flex; flex-direction: column; gap: 14px; }
+.u-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.u-strong { font-weight: 700; }
+.u-muted { color: rgba(255, 255, 255, 0.75); }
+.u-mt-auto { margin-top: auto; }
+.u-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.u-row.gap-18 { gap: 18px; }
+.u-alert button.u-link {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* ---------------- Bouton discret (favoris) ---------------- */
+.u-btn.ghost {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.85rem;
+  min-height: 40px;
+  padding: 8px 16px;
+}
+.u-btn.ghost:hover { background: rgba(255, 255, 255, 0.12); }
+.u-btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+/* ---------------- Notifications ---------------- */
+.u-notif {
+  background: var(--u-glass-1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-left: 4px solid var(--u-yellow);
+  border-radius: 18px;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.u-notif.danger { border-left-color: #ff7a6b; }
+.u-notif.warning { border-left-color: var(--u-yellow); }
+.u-notif.info { border-left-color: #6fc3ff; }
+.u-notif-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.u-notif-head b { font-size: 1rem; }
+.u-notif-head span { font-size: 0.78rem; color: rgba(255, 255, 255, 0.7); }
+.u-notif p { margin: 0; font-size: 0.92rem; line-height: 1.6; }
+.u-notif .u-btn { align-self: flex-start; }
+
+/* Recherche : commune · province sous le nom */
+.u-search-pop button small {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #64748b;
+}
+.u-suggestions button:disabled { opacity: 0.5; cursor: default; }
+
+/* ---------------- Responsive ---------------- */
+@media (max-width: 900px) {
+  .u-container { border-radius: 32px; padding: 18px; gap: 18px; }
+  .u-temp-xl { font-size: 3.6rem; }
+}
+
+@media (max-width: 767px) {
+  .user-app { padding: 16px 12px 96px; }
+  .u-container { border-radius: 26px; padding: 14px; gap: 16px; background: rgba(12, 24, 34, 0.5); }
+  .u-bottomnav { display: flex; }
+  .u-search { flex-basis: 100%; order: 5; }
+  .u-chat { min-height: 480px; padding: 16px; }
+  .u-temp-xl { font-size: 3rem; }
+  .u-temp-lg { font-size: 2.6rem; }
+  .u-kpi .k-value { font-size: 1.7rem; }
+  .u-alert { padding: 12px 16px; }
+}

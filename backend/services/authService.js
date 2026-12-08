@@ -4,6 +4,8 @@
  * Service d'authentification : inscription, connexion, profil.
  */
 
+const fs = require('fs');
+const path = require('path');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
@@ -12,6 +14,9 @@ const userModel = require('../models/userModel');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
+
+// Dossier des avatars (partage avec server.js : /uploads/avatars)
+const AVATARS_DIR = path.join(__dirname, '..', 'uploads', 'avatars');
 
 function signToken(user) {
   return jwt.sign(
@@ -28,8 +33,17 @@ function publicUser(user) {
     email: user.email,
     role: user.role,
     status: user.status,
+    photo: user.photo || null,
     created_at: user.created_at,
   };
+}
+
+/** Supprime le fichier d'un avatar (/uploads/avatars/xxx) s'il existe. */
+function deleteAvatarFile(photo) {
+  if (!photo) return;
+  const filename = path.basename(photo);
+  const target = path.join(AVATARS_DIR, filename);
+  fs.rm(target, { force: true }, () => {});
 }
 
 /**
@@ -84,16 +98,38 @@ async function getMe(userId) {
 }
 
 /**
- * Mise a jour du profil (nom et/ou mot de passe).
- * Le mot de passe actuel est exigé pour tout changement de mot de passe.
+ * Mise a jour du profil (nom, email et/ou mot de passe).
+ * Le mot de passe actuel est exigé pour tout changement de mot de passe
+ * ou d'email (changement sensible de l'identite du compte).
  */
-async function updateMe(userId, { full_name, current_password, new_password }) {
+async function updateMe(userId, { full_name, email, current_password, new_password }) {
   const user = await userModel.findById(userId);
   if (!user) throw ApiError.notFound('Utilisateur introuvable');
+
+  // Ligne complete (avec hash) pour verifier le mot de passe actuel
+  const full = await userModel.findByEmail(user.email);
 
   // Mise a jour du nom
   if (full_name) {
     await userModel.updateProfile(userId, { fullName: full_name });
+  }
+
+  // Changement d'email : format valide, mot de passe actuel, unicite
+  if (email && email !== user.email) {
+    if (!EMAIL_REGEX.test(email)) {
+      throw ApiError.badRequest('Adresse email invalide');
+    }
+    if (!current_password) {
+      throw ApiError.badRequest("Le mot de passe actuel est requis pour changer l'email");
+    }
+    const match = await bcrypt.compare(current_password, full.password);
+    if (!match) throw ApiError.badRequest('Mot de passe actuel incorrect');
+
+    const existing = await userModel.findByEmail(email);
+    if (existing && Number(existing.id) !== Number(userId)) {
+      throw ApiError.conflict('Un compte existe déjà avec cet email');
+    }
+    await userModel.updateEmail(userId, email);
   }
 
   // Mise a jour du mot de passe
@@ -106,7 +142,6 @@ async function updateMe(userId, { full_name, current_password, new_password }) {
         `Le nouveau mot de passe doit contenir au moins ${MIN_PASSWORD_LENGTH} caractères`
       );
     }
-    const full = await userModel.findByEmail(user.email);
     const match = await bcrypt.compare(current_password, full.password);
     if (!match) throw ApiError.badRequest('Mot de passe actuel incorrect');
 
@@ -116,4 +151,26 @@ async function updateMe(userId, { full_name, current_password, new_password }) {
   return userModel.findById(userId);
 }
 
-module.exports = { register, login, getMe, updateMe, publicUser };
+/**
+ * Enregistre la photo de profil (fichier deja valide par multer).
+ * Supprime l'ancien fichier s'il y en a un.
+ */
+async function setPhoto(userId, filename) {
+  const user = await userModel.findById(userId);
+  if (!user) throw ApiError.notFound('Utilisateur introuvable');
+
+  deleteAvatarFile(user.photo);
+  const photo = `/uploads/avatars/${filename}`;
+  return userModel.updatePhoto(userId, photo);
+}
+
+/** Retire la photo de profil (fichier + base). */
+async function removePhoto(userId) {
+  const user = await userModel.findById(userId);
+  if (!user) throw ApiError.notFound('Utilisateur introuvable');
+
+  deleteAvatarFile(user.photo);
+  return userModel.updatePhoto(userId, null);
+}
+
+module.exports = { register, login, getMe, updateMe, setPhoto, removePhoto, publicUser };
