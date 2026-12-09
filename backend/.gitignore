@@ -4,3 +4,7 @@ npm-debug.log*
 *.log
 .idea/
 .vscode/
+
+# Donnees runtime (avatars utilisateur)
+uploads/avatars/*.jpg
+uploads/avatars/*.png

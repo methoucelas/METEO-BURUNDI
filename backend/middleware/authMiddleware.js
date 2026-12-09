@@ -9,6 +9,7 @@
 const jwt = require('jsonwebtoken');
 const ApiError = require('../utils/ApiError');
 const { query } = require('../config/database');
+const { getJwtSecret } = require('../utils/jwtSecret');
 
 /**
  * Extrait le token du header Authorization: Bearer <token>.
@@ -31,7 +32,7 @@ async function protect(req, res, next) {
 
     let payload;
     try {
-      payload = jwt.verify(token, process.env.JWT_SECRET || 'change-me-in-production');
+      payload = jwt.verify(token, getJwtSecret());
     } catch (err) {
       throw ApiError.unauthorized('Token invalide ou expiré');
     }

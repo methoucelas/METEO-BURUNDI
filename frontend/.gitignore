@@ -1,0 +1,22 @@
+# Dependancees
+node_modules/
+
+# Build
+dist/
+dist-ssr/
+*.local
+
+# Environnement (secrets)
+.env
+.env.*
+!.env.example
+
+# Logs
+npm-debug.log*
+*.log
+
+# Divers
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

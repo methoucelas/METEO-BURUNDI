@@ -1,0 +1,14 @@
+{
+  "name": "Météo Burundi",
+  "short_name": "Météo Burundi",
+  "description": "Prévisions météo, alertes et analyses pour le Burundi.",
+  "start_url": "/user",
+  "scope": "/user",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#14b8a6",
+  "lang": "fr",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

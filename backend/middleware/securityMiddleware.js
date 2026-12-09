@@ -52,28 +52,11 @@ const externalApiLimiter = makeLimiter({
   message: 'Limite de débit atteinte sur ce service',
 });
 
-/**
- * Verifie que le secret JWT a ete change en production.
- */
-function checkJwtSecret() {
-  const secret = process.env.JWT_SECRET;
-  if (process.env.NODE_ENV === 'production') {
-    if (!secret || secret === 'change-me-in-production') {
-      console.warn(
-        '⚠️  SÉCURITÉ : JWT_SECRET non défini ou par défaut. ' +
-          'Définissez un secret fort avant la mise en production.'
-      );
-    }
-    if (!secret || secret.length < 32) {
-      console.warn('⚠️  SÉCURITÉ : JWT_SECRET trop court (32 caractères minimum recommandés).');
-    }
-  }
-}
+// Verification du secret JWT : voir utils/jwtSecret.js (bloquant en production).
 
 module.exports = {
   helmetMiddleware,
   globalLimiter,
   authLimiter,
   externalApiLimiter,
-  checkJwtSecret,
 };

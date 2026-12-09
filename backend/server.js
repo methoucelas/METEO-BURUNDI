@@ -18,8 +18,8 @@ const {
   globalLimiter,
   authLimiter,
   externalApiLimiter,
-  checkJwtSecret,
 } = require('./middleware/securityMiddleware');
+const { checkJwtSecret } = require('./utils/jwtSecret');
 const routes = require('./routes');
 
 const app = express();

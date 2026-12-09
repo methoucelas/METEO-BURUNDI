@@ -1,0 +1,7 @@
+# METEO-BURUNDI — ignores communs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+npm-debug.log*

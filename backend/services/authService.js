@@ -11,6 +11,7 @@ const jwt = require('jsonwebtoken');
 
 const ApiError = require('../utils/ApiError');
 const userModel = require('../models/userModel');
+const { getJwtSecret } = require('../utils/jwtSecret');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
@@ -21,7 +22,7 @@ const AVATARS_DIR = path.join(__dirname, '..', 'uploads', 'avatars');
 function signToken(user) {
   return jwt.sign(
     { sub: user.id, role: user.role },
-    process.env.JWT_SECRET || 'change-me-in-production',
+    getJwtSecret(),
     { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
   );
 }
