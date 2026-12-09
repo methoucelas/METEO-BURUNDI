@@ -37,3 +37,8 @@ export const getAnalyses = (localityId) =>
 
 // Statut des moteurs d'analyse (diagnostic)
 export const getAnalysisStatus = () => api.get('/analysis/status').then(unwrap);
+
+// Tendance de la pluie sur 4 semaines + planning du mois (données réelles)
+// → { weeks: [{label, mm, wet_days, dry_days}], month: {label, wet_days, dry_days}, trend }
+export const getRainTrend = (localityId) =>
+  api.get(`/analysis/rain-trend/${localityId}`).then(unwrap);

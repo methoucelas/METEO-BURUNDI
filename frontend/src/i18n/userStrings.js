@@ -13,6 +13,7 @@ export const STRINGS = {
     'nav.searchEmpty': 'Recherche en cours… ou aucun résultat pour « {q} »',
     'nav.notif': 'Notifications : {n} non lue(s)',
     'nav.profile': 'Mon profil',
+    'nav.unit': 'Unité de température',
 
     /* ---------- Géolocalisation ---------- */
     'geo.loading': 'Localisation en cours…',
@@ -125,6 +126,7 @@ export const STRINGS = {
     'nav.searchEmpty': 'Searching… or no result for “{q}”',
     'nav.notif': 'Notifications: {n} unread',
     'nav.profile': 'My profile',
+    'nav.unit': 'Temperature unit',
 
     /* ---------- Geolocation ---------- */
     'geo.loading': 'Locating…',

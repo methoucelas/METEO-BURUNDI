@@ -114,4 +114,26 @@ async function fetchCurrent({ latitude, longitude }) {
   }
 }
 
-module.exports = { fetchForecast, fetchCurrent };
+/**
+ * Recupere les totaux journaliers (pluie) sur une fenetre passe + futur,
+ * utilise par la tendance 4 semaines et le planning du mois.
+ * @param {{latitude: number, longitude: number, pastDays?: number, forecastDays?: number}} params
+ */
+async function fetchDaily({ latitude, longitude, pastDays = 34, forecastDays = 7 }) {
+  try {
+    return await requestWithRetry({
+      latitude,
+      longitude,
+      daily: 'precipitation_sum,precipitation_probability_max,weather_code',
+      timezone: 'auto',
+      past_days: Math.min(Math.max(Number(pastDays) || 34, 0), 92),
+      forecast_days: Math.min(Math.max(Number(forecastDays) || 7, 1), 16),
+    });
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    console.error('[Open-Meteo]', err.message);
+    throw new ApiError(502, 'Service météo Open-Meteo indisponible pour le moment');
+  }
+}
+
+module.exports = { fetchForecast, fetchCurrent, fetchDaily };

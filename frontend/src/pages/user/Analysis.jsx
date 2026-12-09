@@ -4,7 +4,7 @@ import AreaChart from '../../components/user/charts/AreaChart';
 import DonutGauge from '../../components/user/charts/DonutGauge';
 import { useUserPrefs } from '../../context/UserPrefsContext';
 import useResource from '../../hooks/useResource';
-import { analyzeWeather } from '../../services/weatherService';
+import { analyzeWeather, getRainTrend } from '../../services/weatherService';
 import { fmtNum } from '../../utils/format';
 import { dayShort } from '../../utils/weather';
 
@@ -13,10 +13,24 @@ export default function Analysis() {
   const id = locality?.id;
 
   const { data, error, reload } = useResource(() => (id ? analyzeWeather(id) : null), [id]);
+  const { data: trend } = useResource(() => (id ? getRainTrend(id) : null), [id]);
 
   const a = data?.analysis;
   const m = a?.metrics;
   const period = data?.forecast_period;
+
+  // Confiance : score du modele s'il existe, sinon indice derive de la
+  // tranche des probabilites (plus elles sont extremes, plus c'est tranche).
+  const spread = m ? Math.abs(Number(m.avg_rain_probability) - 50) * 2 : null;
+  const confidenceScore = a?.confidence_score ?? (spread != null ? spread : null);
+  const confidenceLabel =
+    confidenceScore == null
+      ? 'moyenne'
+      : confidenceScore >= 60
+        ? 'élevée'
+        : confidenceScore >= 30
+          ? 'moyenne'
+          : 'faible';
 
   // Facteurs expliqués à l'utilisateur (recommandations + métriques)
   const factors = [
@@ -102,6 +116,17 @@ export default function Analysis() {
             stroke={18}
             fontSize={40}
           />
+          <div
+            className="u-note"
+            title={
+              a?.confidence_score != null
+                ? 'Score fourni par le modèle'
+                : 'Indice calculé à partir de la tranché des probabilités de pluie'
+            }
+            style={{ marginTop: 6 }}
+          >
+            Confiance : <b>{confidenceLabel}</b>
+          </div>
         </GlassCard>
 
         <GlassCard style={{ padding: 24 }}>
@@ -135,6 +160,27 @@ export default function Analysis() {
         <h2 className="u-card-title">Pluie attendue sur la période (mm)</h2>
         <AreaChart data={chart} />
       </GlassCard>
+
+      {/* Tendance sur 4 semaines (reels Open-Meteo, 4 dernieres semaines) */}
+      {Array.isArray(trend?.weeks) && trend.weeks.length === 4 && (
+        <GlassCard>
+          <div className="u-between">
+            <h2 className="u-card-title" style={{ margin: 0 }}>
+              Tendance de la pluie sur 4 semaines
+            </h2>
+            <span className="u-note" style={{ margin: 0 }}>
+              {trend.trend?.text}
+            </span>
+          </div>
+          <AreaChart
+            data={trend.weeks.map((w) => ({ s: w.label, v: w.mm }))}
+          />
+          <div className="u-note" style={{ textAlign: 'center' }}>
+            Cumul par semaine · {trend.weeks[0]?.start} → {trend.weeks[3]?.end} · source{' '}
+            {trend.source}
+          </div>
+        </GlassCard>
+      )}
 
       {/* Avertissement */}
       <AlertBanner>{data?.disclaimer}</AlertBanner>

@@ -170,6 +170,64 @@ export function sunTimes(latitude, longitude, date = new Date()) {
   }
 }
 
+/**
+ * Lever et coucher de la LUNE (approximation astronomique standard) :
+ * le lever lune décale d'environ 50,5 min par jour d'âge de la lune
+ * par rapport au lever soleil ; le coucher est ~12 h 25 après le lever.
+ * Précision de quelques minutes — suffisant pour l'affichage.
+ *
+ * @returns {{ moonrise: string, moonset: string, ageDays: number, phaseLabel: string } | null}
+ */
+export function moonTimes(latitude, longitude, date = new Date()) {
+  const sun = sunTimes(latitude, longitude, date);
+  if (!sun) return null;
+
+  try {
+    const SYNODIC = 29.530588853; // cycle lunaire (jours)
+    const REF_NEW_MOON = Date.UTC(2000, 0, 6, 18, 14); // nouvelle lune de référence
+    const age =
+      ((((date.getTime() - REF_NEW_MOON) / 86400000) % SYNODIC) + SYNODIC) % SYNODIC;
+
+    const offset = Math.round(age * 50.5); // décalage moyen du lever lunaire
+    const rise = toMinutes(sun.sunrise) + offset;
+    const set = rise + 12 * 60 + 25; // durée moyenne lever → coucher lunaire
+
+    const fmt = (min) => {
+      const t = ((min % 1440) + 1440) % 1440;
+      const h = Math.floor(t / 60);
+      const m = t % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    };
+
+    // Phase approximative à partir de l'âge
+    const phaseLabel =
+      age < 1.85
+        ? 'Nouvelle lune'
+        : age < 7.4
+          ? 'Premier croissant'
+          : age < 9.3
+            ? 'Premier quartier'
+            : age < 14.8
+              ? 'Lune gibbeuse croissante'
+              : age < 16.6
+                ? 'Pleine lune'
+                : age < 22.1
+                  ? 'Lune gibbeuse décroissante'
+                  : age < 24.1
+                    ? 'Dernier quartier'
+                    : 'Dernier croissant';
+
+    return {
+      moonrise: fmt(rise),
+      moonset: fmt(set),
+      ageDays: Math.round(age * 10) / 10,
+      phaseLabel,
+    };
+  } catch {
+    return null;
+  }
+}
+
 /** Heure "17:45" → minutes depuis minuit. */
 export function toMinutes(hhmm) {
   if (!hhmm) return 0;

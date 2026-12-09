@@ -118,6 +118,18 @@ export default function Navbar({
 
         
         
+        {/* Unité °C / °F (bascule les températures affichées) */}
+        <button
+          type="button"
+          className="u-unit"
+          aria-label={t('nav.unit')}
+          aria-pressed={unit === '°F'}
+          title={t('nav.unit')}
+          onClick={toggleUnit}
+        >
+          {unit}
+        </button>
+
         {/* Alertes météo : anomalies de la localité courante + favoris */}
         <AlertsPanel />
 
