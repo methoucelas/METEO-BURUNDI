@@ -12,8 +12,12 @@ export const register = async (full_name, email, password) =>
 // Profil de l'utilisateur connecté
 export const getMe = () => api.get('/auth/me').then((r) => r.data?.data);
 
-// Mise a jour du profil : { full_name?, current_password?, new_password? }
+// Mise a jour du profil : { full_name?, email?, current_password?, new_password? }
 export const updateMe = (body) => api.put('/auth/me', body).then((r) => r.data?.data);
+
+// Suppression du compte (desactivation) : { current_password }
+export const deleteMe = (current_password) =>
+  api.delete('/auth/me', { data: { current_password } }).then((r) => r.data);
 
 // Photo de profil : upload (FormData, champ "photo") et suppression
 export const uploadPhoto = (file) => {

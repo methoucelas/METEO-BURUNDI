@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useUserPrefs } from '../../context/UserPrefsContext';
 import { fmtNum, formatTemp } from '../../utils/format';
+import SafeImg, { IMG_EMPTY } from '../SafeImg';
 
 /**
  * Carte météo RÉELLE du Burundi (zéro dépendance) :
@@ -175,10 +176,11 @@ export default function WeatherMap({ points = [], layer = 'Pluie', selectedId, o
     >
       {/* Fond : tuiles OpenStreetMap */}
       {tiles.map(([i, j]) => (
-        <img
+        <SafeImg
           key={`b-${zoom}-${i}-${j}`}
           className="u-wmap-tile"
           src={OSM(zoom, i, j)}
+          fallback={IMG_EMPTY}
           alt=""
           draggable={false}
           style={{ left: (i - tx) * T + halfW, top: (j - ty) * T + halfH }}
@@ -189,10 +191,11 @@ export default function WeatherMap({ points = [], layer = 'Pluie', selectedId, o
       {radarOn &&
         radarPath &&
         tiles.map(([i, j]) => (
-          <img
+          <SafeImg
             key={`r-${zoom}-${i}-${j}-${frame.time}`}
             className="u-wmap-tile u-wmap-radar"
             src={RADAR(radarHost, radarPath, zoom, i, j)}
+            fallback={IMG_EMPTY}
             alt=""
             draggable={false}
             style={{ left: (i - tx) * T + halfW, top: (j - ty) * T + halfH }}

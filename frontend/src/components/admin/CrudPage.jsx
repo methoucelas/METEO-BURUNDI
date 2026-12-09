@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Camera, Pencil, Plus, Trash2 } from 'lucide-react';
 import useFetch from '../../hooks/useFetch';
 import { assetUrl } from '../../services/api';
+import SafeImg from '../SafeImg';
 import Modal from './Modal';
 
 // fields : [{ name, label, type?, options?: [{value,label}], optional? }]
@@ -125,7 +126,7 @@ export default function CrudPage({ title, service, fields }) {
                   <span className="file-row">
                     <span className="file-thumb">
                       {preview ? (
-                        <img src={preview} alt="Aperçu de la photo" />
+                        <SafeImg src={preview} alt="Aperçu de la photo" />
                       ) : (
                         <Camera size={20} aria-hidden="true" />
                       )}
@@ -181,7 +182,7 @@ export default function CrudPage({ title, service, fields }) {
                     <td key={f.name}>
                       {f.type === 'file' ? (
                         row[f.name] ? (
-                          <img className="row-photo" src={assetUrl(row[f.name])} alt="" />
+                          <SafeImg className="row-photo" src={assetUrl(row[f.name])} alt="" />
                         ) : (
                           <span className="muted">—</span>
                         )

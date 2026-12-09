@@ -16,6 +16,7 @@ import { updateMe, uploadPhoto, deletePhoto } from '../../services/authService';
 import { assetUrl } from '../../services/api';
 import DotBadge from '../../components/admin/DotBadge';
 import Modal from '../../components/admin/Modal';
+import SafeImg from '../../components/SafeImg';
 
 const MAX_SIZE = 5 * 1024 * 1024; // 5 Mo (limite backend)
 
@@ -178,7 +179,7 @@ export default function Profile() {
       <div className="card photo-card">
         <div className="photo-preview">
           {photoUrl ? (
-            <img src={photoUrl} alt={user?.full_name} />
+            <SafeImg src={photoUrl} alt={user?.full_name} />
           ) : (
             <span className="avatar big">{initials(user?.full_name)}</span>
           )}
@@ -253,7 +254,7 @@ export default function Profile() {
         <div className="photo-card modal-photo">
           <div className="photo-preview">
             {photoUrl ? (
-              <img src={photoUrl} alt={user?.full_name} />
+              <SafeImg src={photoUrl} alt={user?.full_name} />
             ) : (
               <span className="avatar big">{initials(user?.full_name)}</span>
             )}

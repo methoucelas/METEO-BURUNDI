@@ -3,10 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { Camera, Mail, MapPin, Pencil, Trash2, User } from 'lucide-react';
 import FormField from '../../components/user/FormField';
 import Modal from '../../components/user/Modal';
+import SafeImg from '../../components/SafeImg';
 import { useAuth } from '../../context/AuthContext';
 import { useUserPrefs } from '../../context/UserPrefsContext';
 import { assetUrl } from '../../services/api';
-import { deletePhoto, uploadPhoto } from '../../services/authService';
+import { deletePhoto, updateMe, uploadPhoto } from '../../services/authService';
 
 const MAX_SIZE = 5 * 1024 * 1024; // 5 Mo (limite backend multer)
 
@@ -21,7 +22,10 @@ export default function Profile() {
     fullName: user?.full_name || '',
     email: user?.email || '',
     localityId: locality?.id ?? null,
+    currentPwd: '', // exigé par le backend si l'e-mail change
   });
+  const [saving, setSaving] = useState(false);
+  const [saveErr, setSaveErr] = useState('');
 
   // Photo de profil (upload / suppression)
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -43,20 +47,40 @@ export default function Profile() {
       fullName: user?.full_name || '',
       email: user?.email || '',
       localityId: locality?.id ?? null,
+      currentPwd: '',
     });
     setPhotoMsg('');
     setPhotoErr('');
     setPhotoPreview(null);
+    setSaveErr('');
     setOpen(true);
   };
 
-  /** Enregistre les modifications puis revient à l'accueil. */
-  const save = (e) => {
+  const emailChanged = form.email.trim() !== (user?.email || '');
+
+  /** Enregistre les modifications côté API (PUT /auth/me), puis local. */
+  const save = async (e) => {
     e.preventDefault();
-    updateUser({ full_name: form.fullName.trim(), email: form.email.trim() });
-    if (form.localityId) setLocality(Number(form.localityId));
-    setOpen(false);
-    navigate('/user');
+    setSaveErr('');
+
+    const body = { full_name: form.fullName.trim() };
+    if (emailChanged) {
+      body.email = form.email.trim();
+      body.current_password = form.currentPwd;
+    }
+
+    setSaving(true);
+    try {
+      const updated = await updateMe(body);
+      updateUser({ full_name: updated.full_name, email: updated.email });
+      if (form.localityId) setLocality(Number(form.localityId));
+      setOpen(false);
+      navigate('/user');
+    } catch (err) {
+      setSaveErr(err.response?.data?.message || 'Enregistrement impossible, réessayez.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   /** Choix d'une nouvelle photo : validation puis envoi immédiat. */
@@ -115,7 +139,7 @@ export default function Profile() {
       {/* Aperçu : photo + nom, e-mail et localisation */}
       <div className="u-profile">
         {photo ? (
-          <img className="u-profile-photo" src={photo} alt={fullName} />
+          <SafeImg className="u-profile-photo" src={photo} alt={fullName} />
         ) : (
           <span className="u-profile-photo placeholder" aria-hidden="true">
             <User size={48} />
@@ -151,8 +175,8 @@ export default function Profile() {
             <button type="button" className="u-btn outline" onClick={() => setOpen(false)}>
               Annuler
             </button>
-            <button type="submit" form="profile-form" className="u-btn">
-              Enregistrer
+            <button type="submit" form="profile-form" className="u-btn" disabled={saving}>
+              {saving ? 'Enregistrement…' : 'Enregistrer'}
             </button>
           </div>
         }
@@ -160,7 +184,7 @@ export default function Profile() {
         {/* Photo de profil dans la modale */}
         <div className="u-photo-edit">
           <span className="u-profile-photo sm" aria-hidden="true">
-            {photo ? <img src={photo} alt="" /> : <User size={30} />}
+            {photo ? <SafeImg src={photo} alt="" /> : <User size={30} />}
           </span>
           <div className="u-photo-actions">
             <div className="u-photo-btns">
@@ -205,6 +229,18 @@ export default function Profile() {
           <FormField label="E-mail">
             <input type="email" value={form.email} onChange={set('email')} required />
           </FormField>
+          {/* Le backend exige le mot de passe actuel pour changer l'e-mail */}
+          {emailChanged && (
+            <FormField label="Mot de passe actuel (requis pour changer l’e-mail)">
+              <input
+                type="password"
+                value={form.currentPwd}
+                onChange={set('currentPwd')}
+                autoComplete="current-password"
+                required
+              />
+            </FormField>
+          )}
           <FormField label="Localité principale">
             <select
               value={form.localityId ?? ''}
@@ -217,6 +253,11 @@ export default function Profile() {
               ))}
             </select>
           </FormField>
+          {saveErr && (
+            <p className="u-photo-err" role="alert">
+              {saveErr}
+            </p>
+          )}
         </form>
       </Modal>
     </>

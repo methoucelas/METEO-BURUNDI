@@ -6,7 +6,8 @@
  */
 import { createServer } from 'vite';
 import { createElement as h } from 'react';
-import { renderToString } from 'react-dom/server';
+import { renderToPipeableStream } from 'react-dom/server';
+import { Writable } from 'node:stream';
 import { MemoryRouter } from 'react-router-dom';
 
 /* localStorage minimal (initialisation des contextes au rendu) */
@@ -60,9 +61,13 @@ const { default: AppRoutes } = await server.ssrLoadModule('/src/routes/AppRoutes
 const { AuthProvider } = await server.ssrLoadModule('/src/context/AuthContext.jsx');
 const { UserPrefsProvider } = await server.ssrLoadModule('/src/context/UserPrefsContext.jsx');
 
+/**
+ * Rendu SSR complet : renderToPipeableStream + onAllReady attend la
+ * resolution des routes React.lazy avant de considerer le rendu reussi.
+ */
 const render = (route) =>
-  renderToString(
-    h(
+  new Promise((resolve, reject) => {
+    const tree = h(
       MemoryRouter,
       { initialEntries: [route] },
       h(
@@ -70,8 +75,45 @@ const render = (route) =>
         null,
         h(UserPrefsProvider, null, h(AppRoutes))
       )
-    )
-  );
+    );
+
+    let settled = false;
+    const finish = (fn, arg) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      fn(arg);
+    };
+
+    const timer = setTimeout(
+      () => finish(reject, new Error('Délai dépassé pendant le rendu (route lazy)')),
+      15000
+    );
+
+    try {
+      const { pipe } = renderToPipeableStream(tree, {
+        onAllReady() {
+          const chunks = [];
+          const sink = new Writable({
+            write(chunk, _enc, cb) {
+              chunks.push(chunk);
+              cb();
+            },
+            final(cb) {
+              finish(resolve, Buffer.concat(chunks).toString('utf8'));
+              cb();
+            },
+          });
+          pipe(sink);
+        },
+        onError(err) {
+          finish(reject, err);
+        },
+      });
+    } catch (err) {
+      finish(reject, err);
+    }
+  });
 
 const PASSES = [
   { name: 'sombre/fr', theme: 'dark', lang: 'fr', authed: false },
@@ -95,7 +137,7 @@ for (const p of PASSES) {
   for (const route of ROUTES) {
     total += 1;
     try {
-      render(route);
+      await render(route);
       console.log(`OK   [${p.name}] ${route}`);
     } catch (e) {
       failed += 1;

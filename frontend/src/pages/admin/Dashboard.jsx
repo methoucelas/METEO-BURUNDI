@@ -7,6 +7,7 @@ import Donut from '../../components/admin/Donut';
 import DotBadge from '../../components/admin/DotBadge';
 import { ArrowRight, Bell, Building2, Map, ShieldCheck, User, Users } from 'lucide-react';
 import { assetUrl } from '../../services/api';
+import SafeImg from '../../components/SafeImg';
 
 const tiles = [
   ['users', 'Utilisateurs', User, 'blue'],
@@ -165,7 +166,7 @@ export default function Dashboard() {
                     <td>
                       <div className="user-cell">
                         {assetUrl(u.photo) ? (
-                          <img className="avatar" src={assetUrl(u.photo)} alt="" />
+                          <SafeImg className="avatar" src={assetUrl(u.photo)} alt="" />
                         ) : (
                           <span className="avatar">
                             {(u.full_name || u.email || '?')

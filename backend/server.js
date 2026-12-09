@@ -39,6 +39,11 @@ app.use(
 );
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
+// Express 5 : req.body reste undefined sans corps JSON valide — on garantit un objet
+app.use((req, _res, next) => {
+  if (req.body === undefined) req.body = {};
+  next();
+});
 
 // Limitation stricte : authentification (anti brute force)
 app.use('/api/auth', authLimiter);

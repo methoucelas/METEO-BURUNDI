@@ -84,8 +84,13 @@ export const STRINGS = {
     'settings.changePwd': 'Changer le mot de passe',
     'settings.delAccount': 'Supprimer le compte',
     'settings.delConfirm': 'Supprimer définitivement votre compte ? Cette action est irréversible.',
-    'settings.pwdSoon': 'Changement de mot de passe : à venir avec l’API.',
-    'settings.delSoon': 'Suppression du compte : à venir avec l’API.',
+    'settings.currentPwd': 'Mot de passe actuel',
+    'settings.newPwd': 'Nouveau mot de passe',
+    'settings.confirmPwd': 'Confirmer le nouveau mot de passe',
+    'settings.save': 'Enregistrer',
+    'settings.cancel': 'Annuler',
+    'settings.pwdMismatch': 'Les deux mots de passe ne correspondent pas.',
+    'settings.pwdChanged': 'Mot de passe modifié avec succès.',
     'settings.note': 'Les alertes sont envoyées pour la localité sélectionnée dans le menu latéral.',
 
     /* ---------- Carte météo ---------- */
@@ -191,8 +196,13 @@ export const STRINGS = {
     'settings.changePwd': 'Change password',
     'settings.delAccount': 'Delete account',
     'settings.delConfirm': 'Permanently delete your account? This action cannot be undone.',
-    'settings.pwdSoon': 'Password change: coming soon with the API.',
-    'settings.delSoon': 'Account deletion: coming soon with the API.',
+    'settings.currentPwd': 'Current password',
+    'settings.newPwd': 'New password',
+    'settings.confirmPwd': 'Confirm new password',
+    'settings.save': 'Save',
+    'settings.cancel': 'Cancel',
+    'settings.pwdMismatch': 'The two passwords do not match.',
+    'settings.pwdChanged': 'Password updated successfully.',
     'settings.note': 'Alerts are sent for the locality selected in the side menu.',
 
     /* ---------- Weather map ---------- */

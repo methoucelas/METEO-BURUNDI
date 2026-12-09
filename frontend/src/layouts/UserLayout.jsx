@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Navbar from '../components/user/Navbar';
 import BottomNav from '../components/user/BottomNav';
 import Sidebar from '../components/user/Sidebar';
+import PageLoader from '../components/PageLoader';
 import { useAuth } from '../context/AuthContext';
 import { isAuthed, useUserPrefs } from '../context/UserPrefsContext';
 import useResource from '../hooks/useResource';
@@ -41,7 +42,9 @@ export default function UserLayout() {
           onToggleMenu={() => setMenuOpen((o) => !o)}
         />
         <main className="u-main">
-          <Outlet />
+          <Suspense fallback={<PageLoader />}>
+            <Outlet />
+          </Suspense>
         </main>
         <footer className="u-footer">{t('footer')}</footer>
       </div>

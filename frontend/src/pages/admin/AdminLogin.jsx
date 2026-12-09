@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import logo from '../../assets/images/logo-meteo.png';
+import SafeImg from '../../components/SafeImg';
 import { useAuth, homeForRole } from '../../context/AuthContext';
 
 export default function AdminLogin() {
@@ -46,7 +47,7 @@ export default function AdminLogin() {
       {/* ---------- Visuel de gauche : photo + accroche ---------- */}
       <div className="login-hero">
         <div className="hero-logo">
-          <img src={logo} alt="" />
+          <SafeImg src={logo} alt="" />
           <span>
             Météo Burundi
             <small>{isRegister ? 'Inscription' : 'Admin Panel'}</small>

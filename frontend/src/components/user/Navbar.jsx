@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useUserPrefs } from '../../context/UserPrefsContext';
 import { searchLocalities } from '../../services/locationService';
 import { assetUrl } from '../../services/api';
+import SafeImg from '../SafeImg';
 import AlertsPanel from './AlertsPanel';
 import GeoLocation from './GeoLocation';
 
@@ -135,7 +136,7 @@ export default function Navbar({
         {/* Avatar : photo de profil si définie, sinon initiales */}
         <NavLink to="/user/profil" className="u-avatar" aria-label={t('nav.profile')}>
           {user?.photo ? (
-            <img src={assetUrl(user.photo)} alt={user.full_name || t('nav.profile')} />
+            <SafeImg src={assetUrl(user.photo)} alt={user.full_name || t('nav.profile')} />
           ) : (
             initials(user?.full_name)
           )}

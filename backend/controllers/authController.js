@@ -58,4 +58,11 @@ const deletePhoto = asyncHandler(async (req, res) => {
   success(res, user, 'Photo de profil supprimée');
 });
 
-module.exports = { register, login, getMe, updateMe, uploadPhoto, deletePhoto };
+const deleteMe = asyncHandler(async (req, res) => {
+  await authService.deleteMe(req.user.id, {
+    current_password: req.body.current_password || null,
+  });
+  success(res, null, 'Compte supprimé');
+});
+
+module.exports = { register, login, getMe, updateMe, deleteMe, uploadPhoto, deletePhoto };

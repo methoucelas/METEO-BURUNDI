@@ -11,6 +11,7 @@ const jwt = require('jsonwebtoken');
 
 const ApiError = require('../utils/ApiError');
 const userModel = require('../models/userModel');
+const { query } = require('../config/database');
 const { getJwtSecret } = require('../utils/jwtSecret');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -174,4 +175,34 @@ async function removePhoto(userId) {
   return userModel.updatePhoto(userId, null);
 }
 
-module.exports = { register, login, getMe, updateMe, setPhoto, removePhoto, publicUser };
+/**
+ * Suppression du compte : desactivation (soft delete) du compte utilisateur.
+ * Le mot de passe actuel est exigé.
+ */
+async function deleteMe(userId, { current_password }) {
+  if (!current_password) {
+    throw ApiError.badRequest('Le mot de passe actuel est requis pour supprimer le compte');
+  }
+  const user = await userModel.findByEmail((await userModel.findById(userId))?.email);
+  if (!user) throw ApiError.notFound('Utilisateur introuvable');
+
+  const match = await bcrypt.compare(current_password, user.password);
+  if (!match) throw ApiError.badRequest('Mot de passe actuel incorrect');
+
+  // Un dernier admin ne doit jamais supprimer son propre acces admin
+  if (user.role === 'admin') {
+    const admins = await query(
+      "SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND status = 'active'"
+    );
+    if (Number(admins[0].n) <= 1) {
+      throw ApiError.badRequest(
+        'Impossible de supprimer le dernier compte administrateur actif'
+      );
+    }
+  }
+
+  await userModel.updateStatus(userId, 'inactive');
+  deleteAvatarFile(user.photo);
+}
+
+module.exports = { register, login, getMe, updateMe, deleteMe, setPhoto, removePhoto, publicUser };

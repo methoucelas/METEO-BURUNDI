@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
@@ -20,6 +20,8 @@ import {
   Users,
 } from 'lucide-react';
 import logo from '../assets/images/logo-meteo.png';
+import PageLoader from '../components/PageLoader';
+import SafeImg from '../components/SafeImg';
 import { useAuth } from '../context/AuthContext';
 import { assetUrl } from '../services/api';
 import * as notificationService from '../services/notificationService';
@@ -70,7 +72,7 @@ function initials(name) {
 /** Avatar : photo de profil si definie, sinon initiales. */
 function Avatar({ user }) {
   const src = assetUrl(user?.photo);
-  if (src) return <img className="avatar" src={src} alt={user?.full_name || ''} />;
+  if (src) return <SafeImg className="avatar" src={src} alt={user?.full_name || ''} />;
   return <span className="avatar">{initials(user?.full_name)}</span>;
 }
 
@@ -133,7 +135,7 @@ export default function AdminLayout() {
         {/* ---------------- Sidebar foncée ---------------- */}
         <aside className={open ? 'sidebar open' : 'sidebar'}>
           <div className="sidebar-brand">
-            <img className="brand-img" src={logo} alt="" />
+            <SafeImg className="brand-img" src={logo} alt="" />
             <div>
               <strong>Météo Burundi</strong>
               <small>Admin Panel</small>
@@ -262,7 +264,9 @@ export default function AdminLayout() {
           </header>
 
           <main className="content">
-            <Outlet />
+            <Suspense fallback={<PageLoader />}>
+              <Outlet />
+            </Suspense>
           </main>
 
           <footer className="app-footer">
