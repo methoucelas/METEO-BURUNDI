@@ -11,9 +11,9 @@ const DEFAULTS = {
   quietEnd: '06:00',
 };
 
-/** Paramètres : notifications, unités, sécurité (page séparée du profil). */
+/** Paramètres : apparence/ langue, notifications, unités, sécurité. */
 export default function Settings() {
-  const { unit, setUnit } = useUserPrefs();
+  const { unit, setUnit, theme, setTheme, lang, setLang, t } = useUserPrefs();
 
   const [notifyWeb, setNotifyWeb] = useState(DEFAULTS.notifyWeb);
   const [notifyEmail, setNotifyEmail] = useState(DEFAULTS.notifyEmail);
@@ -29,7 +29,7 @@ export default function Settings() {
   return (
     <>
       <div className="u-page-head">
-        <h1>Paramètres</h1>
+        <h1>{t('settings.title')}</h1>
       </div>
 
       {msg && (
@@ -39,16 +39,49 @@ export default function Settings() {
       )}
 
       <div className="u-grid-2" style={{ alignItems: 'start' }}>
+        {/* Apparence : thème sombre/clair + langue */}
+        <GlassCard style={{ gap: 14, padding: 24 }}>
+          <h2 className="u-card-title">{t('settings.appearance')}</h2>
+
+          <div className="u-seg" role="group" aria-label={t('settings.theme')}>
+            <button
+              type="button"
+              className={theme === 'dark' ? 'on' : ''}
+              aria-pressed={theme === 'dark'}
+              onClick={() => setTheme('dark')}
+            >
+              <span aria-hidden="true">🌙</span> {t('settings.dark')}
+            </button>
+            <button
+              type="button"
+              className={theme === 'light' ? 'on' : ''}
+              aria-pressed={theme === 'light'}
+              onClick={() => setTheme('light')}
+            >
+              <span aria-hidden="true">☀️</span> {t('settings.light')}
+            </button>
+          </div>
+
+          <FormField label={t('settings.language')}>
+            <select value={lang} onChange={(e) => setLang(e.target.value)}>
+              <option value="fr">Français</option>
+              <option value="en">English</option>
+            </select>
+          </FormField>
+
+          <p className="u-note">{t('settings.appearanceNote')}</p>
+        </GlassCard>
+
         {/* Notifications et unités */}
         <GlassCard style={{ gap: 14, padding: 24 }}>
-          <h2 className="u-card-title">Notifications et unités</h2>
+          <h2 className="u-card-title">{t('settings.notif')}</h2>
 
           <label className="u-check-row">
-            Alertes de pluie (web)
+            {t('settings.rainWeb')}
             <input type="checkbox" checked={notifyWeb} onChange={(e) => setNotifyWeb(e.target.checked)} />
           </label>
           <label className="u-check-row">
-            Alertes par e-mail
+            {t('settings.rainEmail')}
             <input
               type="checkbox"
               checked={notifyEmail}
@@ -56,13 +89,13 @@ export default function Settings() {
             />
           </label>
 
-          <FormField label="Silence à partir de">
+          <FormField label={t('settings.quietFrom')}>
             <input type="time" value={quietStart} onChange={(e) => setQuietStart(e.target.value)} />
           </FormField>
-          <FormField label="Jusqu’à">
+          <FormField label={t('settings.quietTo')}>
             <input type="time" value={quietEnd} onChange={(e) => setQuietEnd(e.target.value)} />
           </FormField>
-          <FormField label="Unité">
+          <FormField label={t('settings.unit')}>
             <select value={unit} onChange={(e) => setUnit(e.target.value)}>
               <option value="°C">Celsius (°C)</option>
               <option value="°F">Fahrenheit (°F)</option>
@@ -72,31 +105,29 @@ export default function Settings() {
 
         {/* Sécurité */}
         <GlassCard style={{ gap: 14, padding: 24 }}>
-          <h2 className="u-card-title">Sécurité</h2>
+          <h2 className="u-card-title">{t('settings.security')}</h2>
 
           <button
             type="button"
             className="u-btn outline block"
             style={{ minHeight: 44, borderRadius: 22 }}
-            onClick={() => flash('Changement de mot de passe : à venir avec l’API.')}
+            onClick={() => flash(t('settings.pwdSoon'))}
           >
-            Changer le mot de passe
+            {t('settings.changePwd')}
           </button>
           <button
             type="button"
             className="u-btn danger block"
             style={{ minHeight: 44, borderRadius: 22 }}
             onClick={() => {
-              if (window.confirm('Supprimer définitivement votre compte ? Cette action est irréversible.')) {
-                flash('Suppression du compte : à venir avec l’API.');
+              if (window.confirm(t('settings.delConfirm'))) {
+                flash(t('settings.delSoon'));
               }
             }}
           >
-            Supprimer le compte
+            {t('settings.delAccount')}
           </button>
-          <p className="u-note">
-            Les alertes sont envoyées pour la localité sélectionnée dans le menu latéral.
-          </p>
+          <p className="u-note">{t('settings.note')}</p>
         </GlassCard>
       </div>
     </>

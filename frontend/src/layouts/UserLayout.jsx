@@ -16,7 +16,7 @@ import '../styles/user.css';
  */
 export default function UserLayout() {
   const { user } = useAuth();
-  const { localityLabel, loading } = useUserPrefs();
+  const { localityLabel, loading, theme, lang, t } = useUserPrefs();
   const [menuOpen, setMenuOpen] = useState(false);
 
   // Notifications non lues (seulement si connecté)
@@ -31,7 +31,7 @@ export default function UserLayout() {
   }, []);
 
   return (
-    <div className="user-app">
+    <div className={theme === 'light' ? 'user-app theme-light' : 'user-app'} lang={lang}>
       <div className="u-container">
         <Navbar
           locationLabel={loading ? 'Burundi' : localityLabel}
@@ -43,9 +43,7 @@ export default function UserLayout() {
         <main className="u-main">
           <Outlet />
         </main>
-        <footer className="u-footer">
-          © 2026 Météo Burundi · Données météo Open-Meteo · Espace utilisateur
-        </footer>
+        <footer className="u-footer">{t('footer')}</footer>
       </div>
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} user={user} />
       <BottomNav />

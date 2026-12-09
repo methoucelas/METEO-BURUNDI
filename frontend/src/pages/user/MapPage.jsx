@@ -1,15 +1,21 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import BurundiMap from '../../components/user/BurundiMap';
 import GlassCard from '../../components/user/GlassCard';
+import WeatherMap from '../../components/user/WeatherMap';
 import { useUserPrefs } from '../../context/UserPrefsContext';
 import useMapCities from '../../hooks/useMapCities';
 import { fmtNum, formatTemp } from '../../utils/format';
 
-const LAYERS = ['Pluie', 'Température', 'Humidité', 'Vent'];
+/** Calques : la valeur affichée sur les pins change, le radar reste en overlay. */
+const LAYERS = [
+  { key: 'Pluie', labelKey: 'map.rain' },
+  { key: 'Température', labelKey: 'map.temp' },
+  { key: 'Humidité', labelKey: 'map.humidity' },
+  { key: 'Vent', labelKey: 'map.wind' },
+];
 
 export default function MapPage() {
-  const { unit } = useUserPrefs();
+  const { unit, t } = useUserPrefs();
   const [layer, setLayer] = useState('Pluie');
   const [selectedId, setSelectedId] = useState('mukaza');
 
@@ -20,7 +26,7 @@ export default function MapPage() {
   if (loading && !cities) {
     return (
       <GlassCard>
-        <p className="u-muted">Chargement de la carte (météo réelle)…</p>
+        <p className="u-muted">{t('map.loading')}</p>
       </GlassCard>
     );
   }
@@ -28,7 +34,7 @@ export default function MapPage() {
   if (error && !cities) {
     return (
       <GlassCard>
-        <strong className="u-card-title">Carte indisponible</strong>
+        <strong className="u-card-title">{t('map.unavailable')}</strong>
         <p className="u-muted">{error}</p>
       </GlassCard>
     );
@@ -37,36 +43,37 @@ export default function MapPage() {
   return (
     <>
       <div className="u-page-head">
-        <h1>Carte météorologique</h1>
-        <p>Valeurs actuelles pour les principales localités du Burundi.</p>
+        <h1>{t('map.title')}</h1>
+        <p>{t('map.subtitle')}</p>
       </div>
 
       {/* Sélecteur de calques */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         {LAYERS.map((l) => (
           <button
-            key={l}
+            key={l.key}
             type="button"
-            className={l === layer ? 'u-btn sm' : 'u-btn outline sm'}
-            aria-pressed={l === layer}
-            onClick={() => setLayer(l)}
+            className={l.key === layer ? 'u-btn sm' : 'u-btn outline sm'}
+            aria-pressed={l.key === layer}
+            onClick={() => setLayer(l.key)}
           >
-            {l}
+            {t(l.labelKey)}
           </button>
         ))}
       </div>
 
-      {/* Carte + panneau détail */}
+      {/* Carte réelle + panneau détail */}
       <div className="u-row gap-18">
-        <GlassCard style={{ flex: '2 1 440px', padding: 16 }}>
-          <BurundiMap
-            cities={cities || []}
-            mode="interactive"
+        <GlassCard style={{ flex: '2 1 440px', padding: 16, gap: 10 }}>
+          <WeatherMap
+            points={cities || []}
             layer={layer}
             selectedId={selectedId}
             onSelect={(c) => setSelectedId(c.id)}
           />
-          <div className="u-note">Carte schématique · coordonnées réelles des localités.</div>
+          <div className="u-note">
+            {t('map.note')} · {t('map.dragHint')}.
+          </div>
         </GlassCard>
 
         <GlassCard variant="strong" style={{ flex: '1 1 240px', alignSelf: 'flex-start', padding: 24 }}>
@@ -75,19 +82,19 @@ export default function MapPage() {
             {sel?.label}
           </div>
           <div>
-            Température : <b>{sel ? formatTemp(sel.t, unit) : '—'}</b>
+            {t('map.temp')} : <b>{sel ? formatTemp(sel.t, unit) : '—'}</b>
           </div>
           <div>
-            Pluie : <b>{fmtNum(sel?.r)} mm</b>
+            {t('map.rain')} : <b>{fmtNum(sel?.r)} mm</b>
           </div>
           <div>
-            Humidité : <b>{sel?.h ?? '—'} %</b>
+            {t('map.humidity')} : <b>{sel?.h ?? '—'} %</b>
           </div>
           <div>
-            Vent : <b>{sel?.w ?? '—'} km/h</b>
+            {t('map.wind')} : <b>{sel?.w ?? '—'} km/h</b>
           </div>
           <Link to="/user/previsions" className="u-btn block" style={{ marginTop: 6 }}>
-            Voir les 7 jours
+            {t('map.week7')}
           </Link>
         </GlassCard>
       </div>

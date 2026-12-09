@@ -10,7 +10,7 @@ export default function SunArc({ progress = 0.5, center = '', width = 130, heigh
 
   return (
     <svg width={width} height={height} viewBox="0 0 130 76" aria-hidden="true">
-      <path d="M8 70a57 57 0 0 1 114 0" fill="none" stroke="#fff" strokeDasharray="3 5" opacity=".8" />
+      <path d="M8 70a57 57 0 0 1 114 0" fill="none" stroke="currentColor" strokeDasharray="3 5" opacity=".8" />
       <path
         d="M8 70a57 57 0 0 1 114 0"
         fill="none"
@@ -20,7 +20,7 @@ export default function SunArc({ progress = 0.5, center = '', width = 130, heigh
         strokeDasharray={`${len * p} ${len}`}
       />
       {center && (
-        <text x="65" y="66" textAnchor="middle" fill="#fff" fontSize="13" fontFamily="inherit">
+        <text x="65" y="66" textAnchor="middle" fill="currentColor" fontSize="13" fontFamily="inherit">
           {center}
         </text>
       )}

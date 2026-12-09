@@ -18,20 +18,22 @@ import { useAuth } from '../../context/AuthContext';
 import { useUserPrefs } from '../../context/UserPrefsContext';
 
 /** Modules de l'espace utilisateur simple : chaque menu avec son icône.
- *  « Localités » est géré à part (sélecteur province → commune → localité). */
+ *  « Localités » est géré à part (sélecteur province → commune → localité).
+ *  `label` = français de référence, `labelKey` = clé i18n (fr/en). */
 export const MENU_ITEMS = [
-  { to: '/user', label: 'Accueil', end: true, Icon: House },
-  { to: '/user/tableau-de-bord', label: 'Tableau de bord', Icon: LayoutDashboard },
-  { to: '/user/previsions', label: 'Prévisions 7 jours', Icon: CalendarDays },
-  { to: '/user/carte', label: 'Carte interactive', Icon: Map },
-  { to: '/user/analyse-ia', label: 'Analyse IA', Icon: BrainCircuit },
-  { to: '/user/favoris', label: 'Mes favoris', Icon: Star },
-  { to: '/user/assistant', label: 'Assistant AI', Icon: Bot },
-  { to: '/user/parametres', label: 'Paramètres', Icon: Settings },
+  { to: '/user', label: 'Accueil', labelKey: 'menu.home', end: true, Icon: House },
+  { to: '/user/tableau-de-bord', label: 'Tableau de bord', labelKey: 'menu.dashboard', Icon: LayoutDashboard },
+  { to: '/user/previsions', label: 'Prévisions 7 jours', labelKey: 'menu.forecast', Icon: CalendarDays },
+  { to: '/user/carte', label: 'Carte interactive', labelKey: 'menu.map', Icon: Map },
+  { to: '/user/analyse-ia', label: 'Analyse IA', labelKey: 'menu.analysis', Icon: BrainCircuit },
+  { to: '/user/favoris', label: 'Mes favoris', labelKey: 'menu.favorites', Icon: Star },
+  { to: '/user/assistant', label: 'Assistant AI', labelKey: 'menu.assistant', Icon: Bot },
+  { to: '/user/parametres', label: 'Paramètres', labelKey: 'menu.settings', Icon: Settings },
 ];
 
 const NavItem = ({ item, open, onClose }) => {
-  const { to, label, end, Icon } = item;
+  const { to, label, labelKey, end, Icon } = item;
+  const { t } = useUserPrefs();
   return (
     <NavLink
       to={to}
@@ -41,7 +43,7 @@ const NavItem = ({ item, open, onClose }) => {
       className={({ isActive }) => (isActive ? 'u-side-link active' : 'u-side-link')}
     >
       <Icon size={20} aria-hidden="true" />
-      <span>{label}</span>
+      <span>{t(labelKey)}</span>
     </NavLink>
   );
 };
@@ -55,7 +57,7 @@ const NavItem = ({ item, open, onClose }) => {
 export default function Sidebar({ open, onClose, user }) {
   const navigate = useNavigate();
   const { logout } = useAuth();
-  const { locality, setLocality, provinces, communesOf, localitiesOf, loading } = useUserPrefs();
+  const { locality, setLocality, provinces, communesOf, localitiesOf, loading, t } = useUserPrefs();
 
   // Sélecteur intégré : province → commune → localité (données réelles)
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -123,15 +125,15 @@ export default function Sidebar({ open, onClose, user }) {
       <aside
         id="u-sidebar"
         className={open ? 'u-sidebar open' : 'u-sidebar'}
-        aria-label="Menu principal"
+        aria-label={t('side.main')}
         aria-hidden={!open}
       >
         <div className="u-side-head">
           <span className="u-side-brand">
             Météo Burundi
-            <small>Espace utilisateur</small>
+            <small>{t('side.brandSub')}</small>
           </span>
-          <button type="button" className="u-nav-btn" aria-label="Fermer le menu" onClick={onClose}>
+          <button type="button" className="u-nav-btn" aria-label={t('side.close')} onClick={onClose}>
             <X size={18} />
           </button>
         </div>
@@ -151,14 +153,14 @@ export default function Sidebar({ open, onClose, user }) {
             onClick={() => setPickerOpen((o) => !o)}
           >
             <MapPin size={20} aria-hidden="true" />
-            <span>Localités</span>
+            <span>{t('side.localities')}</span>
             <ChevronDown className="u-side-chev" size={18} aria-hidden="true" />
           </button>
 
           {pickerOpen && (
             <div className="u-side-selects" id="u-side-selects">
               <label className="u-sr-only" htmlFor="side-province">
-                Province
+                {t('side.province')}
               </label>
               <select
                 id="side-province"
@@ -173,7 +175,7 @@ export default function Sidebar({ open, onClose, user }) {
               </select>
 
               <label className="u-sr-only" htmlFor="side-commune">
-                Commune
+                {t('side.commune')}
               </label>
               <select
                 id="side-commune"
@@ -188,7 +190,7 @@ export default function Sidebar({ open, onClose, user }) {
               </select>
 
               <label className="u-sr-only" htmlFor="side-localite">
-                Localité
+                {t('side.locality')}
               </label>
               <select
                 id="side-localite"
@@ -210,7 +212,7 @@ export default function Sidebar({ open, onClose, user }) {
                 tabIndex={open ? 0 : -1}
                 onClick={() => showDashboard()}
               >
-                Afficher le dashboard
+                {t('side.showDash')}
               </button>
             </div>
           )}
@@ -228,11 +230,11 @@ export default function Sidebar({ open, onClose, user }) {
               <span>{user.email}</span>
             </>
           ) : (
-            <span>Non connecté</span>
+            <span>{t('side.notConnected')}</span>
           )}
           <button type="button" className="u-side-logout" tabIndex={open ? 0 : -1} onClick={onLogout}>
             <LogOut size={18} aria-hidden="true" />
-            Se déconnecter
+            {t('side.logout')}
           </button>
         </div>
       </aside>

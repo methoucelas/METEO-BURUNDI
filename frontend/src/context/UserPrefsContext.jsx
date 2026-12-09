@@ -1,10 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { localitiesService } from '../services/locationService';
+import { translate } from '../i18n/userStrings';
 
-/** Préférences de l'espace utilisateur : unités + localité sélectionnée (API réelle). */
+/** Préférences de l'espace utilisateur : unités, localité, thème, langue (API réelle). */
 const UserPrefsContext = createContext(null);
 
 const STORAGE_KEY = 'meteo.localityId';
+const THEME_KEY = 'meteo.theme'; // 'dark' (défaut) | 'light'
+const LANG_KEY = 'meteo.lang'; // 'fr' (défaut) | 'en'
 const DEFAULT_ID = 16; // Mukaza (Bujumbura)
 
 /** Ligne brute de l'API → objet localité normalisé. */
@@ -24,6 +27,30 @@ export function UserPrefsProvider({ children }) {
   const [localities, setLocalities] = useState([]);
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState('');
+
+  // Thème (sombre par défaut) et langue — mémorisés entre les sessions
+  const [theme, setTheme] = useState(() =>
+    localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'
+  );
+  const [lang, setLang] = useState(() =>
+    localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'fr'
+  );
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      /* stockage indisponible */
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LANG_KEY, lang);
+    } catch {
+      /* stockage indisponible */
+    }
+  }, [lang]);
 
   // Localité choisie (mémorisée entre les sessions)
   const [localityId, setLocalityId] = useState(() => {
@@ -72,6 +99,9 @@ export function UserPrefsProvider({ children }) {
     );
   }, [localities, localityId]);
 
+  // Traduction : t('nav.search', { q }) — dépend de la langue choisie
+  const t = useCallback((key, vars) => translate(lang, key, vars), [lang]);
+
   const value = useMemo(() => {
     // Cascade : { province: { commune: [localité, ...] } }
     const cascade = {};
@@ -89,6 +119,12 @@ export function UserPrefsProvider({ children }) {
       unit,
       setUnit,
       toggleUnit: () => setUnit((u) => (u === '°C' ? '°F' : '°C')),
+      theme,
+      setTheme,
+      toggleTheme: () => setTheme((th) => (th === 'dark' ? 'light' : 'dark')),
+      lang,
+      setLang,
+      t,
       localities,
       cascade,
       provinces,
@@ -101,7 +137,7 @@ export function UserPrefsProvider({ children }) {
       loading: !ready && !loadError,
       error: loadError,
     };
-  }, [unit, localities, locality, setLocality, ready, loadError]);
+  }, [unit, theme, lang, t, localities, locality, setLocality, ready, loadError]);
 
   return <UserPrefsContext.Provider value={value}>{children}</UserPrefsContext.Provider>;
 }

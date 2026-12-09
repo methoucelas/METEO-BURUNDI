@@ -73,7 +73,7 @@ export default function DonutGauge({
           x={cx}
           y={cy + fontSize / 3}
           textAnchor="middle"
-          fill="#fff"
+          fill="currentColor"
           fontSize={fontSize}
           fontWeight="800"
           fontFamily="inherit"

@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useUserPrefs } from '../../context/UserPrefsContext';
 import { searchLocalities } from '../../services/locationService';
 import { assetUrl } from '../../services/api';
+import AlertsPanel from './AlertsPanel';
 import GeoLocation from './GeoLocation';
 
 function initials(name) {
@@ -24,7 +25,7 @@ export default function Navbar({
 }) {
   const navigate = useNavigate();
   const { logout } = useAuth();
-  const { unit, toggleUnit } = useUserPrefs();
+  const { unit, toggleUnit, t } = useUserPrefs();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const timer = useRef(null);
@@ -70,12 +71,12 @@ export default function Navbar({
         <button
           type="button"
           className="u-nav-btn"
-          aria-label="Afficher le menu"
+          aria-label={t('nav.menu')}
           aria-expanded={menuOpen}
           aria-controls="u-sidebar"
           onClick={onToggleMenu}
         >
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="#fff" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
             <rect width="8" height="8" rx="2" />
             <rect x="10" width="8" height="8" rx="2" />
             <rect y="10" width="8" height="8" rx="2" />
@@ -89,8 +90,8 @@ export default function Navbar({
         {/* Recherche */}
         <div className="u-search">
           <input
-            aria-label="Rechercher une localité"
-            placeholder="Rechercher une localité…"
+            aria-label={t('nav.search')}
+            placeholder={t('nav.search')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKey}
@@ -98,7 +99,7 @@ export default function Navbar({
           />
           {query.trim() && (
             <div className="u-search-pop">
-              <div className="pop-label">Localités</div>
+              <div className="pop-label">{t('nav.places')}</div>
               {results.map((n) => (
                 <button key={n.id} type="button" onMouseDown={() => pick(n)}>
                   {n.name}
@@ -108,7 +109,7 @@ export default function Navbar({
                 </button>
               ))}
               {!results.length && (
-                <div className="empty">Recherche en cours… ou aucun résultat pour « {query.trim()} »</div>
+                <div className="empty">{t('nav.searchEmpty', { q: query.trim() })}</div>
               )}
             </div>
           )}
@@ -116,22 +117,25 @@ export default function Navbar({
 
         
         
+        {/* Alertes météo : anomalies de la localité courante + favoris */}
+        <AlertsPanel />
+
         {/* Cloche + pastille (notifications réelles de l'utilisateur) */}
         <NavLink
           to="/user/notifications"
           className="u-nav-btn"
-          aria-label={`Notifications : ${notifCount} non lue(s)`}
+          aria-label={t('nav.notif', { n: notifCount })}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 3a6 6 0 0 0-6 6v5l-2 3h16l-2-3V9a6 6 0 0 0-6-6zm-2 16a2 2 0 0 0 4 0z" />
           </svg>
           {notifCount > 0 && <span className="u-badge-dot" />}
         </NavLink>
 
         {/* Avatar : photo de profil si définie, sinon initiales */}
-        <NavLink to="/user/profil" className="u-avatar" aria-label="Mon profil">
+        <NavLink to="/user/profil" className="u-avatar" aria-label={t('nav.profile')}>
           {user?.photo ? (
-            <img src={assetUrl(user.photo)} alt={user.full_name || 'Mon profil'} />
+            <img src={assetUrl(user.photo)} alt={user.full_name || t('nav.profile')} />
           ) : (
             initials(user?.full_name)
           )}

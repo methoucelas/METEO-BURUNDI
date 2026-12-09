@@ -11,6 +11,11 @@
   /* Palette */
   --u-green: #1f6f4a;
   --u-green-dark: #175839;
+  --u-teal: #12a594;
+  --u-teal-dark: #0e8578;
+  /* Dégradé signature : boutons primaires + éléments actifs */
+  --u-grad: linear-gradient(135deg, var(--u-green) 0%, var(--u-teal) 100%);
+  --u-grad-hover: linear-gradient(135deg, var(--u-green-dark) 0%, var(--u-teal-dark) 100%);
   --u-yellow: #ffd866;
   --u-yellow-soft: rgba(255, 216, 102, 0.2);
   --u-gold: #ffc233;
@@ -123,6 +128,26 @@
   gap: 22px;
 }
 
+/* ---------------- Apparition des cartes (cascade) ---------------- */
+@keyframes u-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.u-main > * {
+  animation: u-rise 0.45s cubic-bezier(0.22, 0.8, 0.32, 1) both;
+}
+.u-main > *:nth-child(1) { animation-delay: 0.02s; }
+.u-main > *:nth-child(2) { animation-delay: 0.08s; }
+.u-main > *:nth-child(3) { animation-delay: 0.14s; }
+.u-main > *:nth-child(4) { animation-delay: 0.2s; }
+.u-main > *:nth-child(5) { animation-delay: 0.26s; }
+.u-main > *:nth-child(6) { animation-delay: 0.32s; }
+.u-main > *:nth-child(n + 7) { animation-delay: 0.38s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .u-main > * { animation: none; }
+}
+
 .u-footer {
   font-size: 0.75rem;
   color: rgba(255, 255, 255, 0.65);
@@ -142,12 +167,18 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  /* Sticky : l'en-tête reste visible au scroll */
+  position: sticky;
+  top: 14px;
+  z-index: 50;
+  /* Fond plus opaque + ombre discrète dès que la page défile */
+  background: rgba(18, 33, 46, 0.86);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 24px;
   padding: 14px;
+  box-shadow: 0 18px 36px -22px rgba(0, 0, 0, 0.85);
 }
 
 .u-nav-top {
@@ -164,7 +195,7 @@
   border-radius: 50%;
   border: 0;
   background: rgba(255, 255, 255, 0.22);
-  color: #fff;
+  color: var(--u-text); /* icônes en currentColor : suit le thème */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -239,6 +270,104 @@
 }
 .u-search-pop button:hover { background: #f1f5f9; }
 .u-search-pop .empty { padding: 14px; font-size: 0.85rem; color: #64748b; }
+
+/* ---------------- Bouton d'alertes météo (navbar) ---------------- */
+.u-alerts { position: relative; display: flex; }
+.u-alerts-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--u-red);
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(18, 33, 46, 0.9);
+  line-height: 1;
+}
+.u-alerts-pop {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(370px, calc(100vw - 40px));
+  max-height: 70vh;
+  overflow-y: auto;
+  background: rgba(20, 34, 46, 0.98);
+  color: var(--u-text);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 18px;
+  box-shadow: 0 26px 54px -26px rgba(0, 0, 0, 0.95);
+  z-index: 70;
+  padding-bottom: 10px;
+}
+.u-alerts-pop .pop-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.65);
+  padding: 14px 16px 6px;
+  position: sticky;
+  top: 0;
+  background: rgba(20, 34, 46, 0.98);
+}
+.u-alerts-pop .empty { padding: 12px 16px; font-size: 0.85rem; color: rgba(255, 255, 255, 0.65); }
+.u-alerts-group { padding: 4px 12px 8px; }
+.u-alerts-place {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  margin-bottom: 8px;
+}
+.u-alerts-place b { font-size: 0.95rem; }
+.u-alerts-place small {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--u-teal);
+}
+.u-alerts-item {
+  background: var(--u-glass-2);
+  border-left: 4px solid var(--u-blue);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.u-alerts-item.danger { border-left-color: var(--u-red); }
+.u-alerts-item.warning { border-left-color: var(--u-yellow); }
+.u-alerts-item.info { border-left-color: var(--u-blue); }
+.u-alerts-item b { font-size: 0.88rem; line-height: 1.35; }
+.u-alerts-item p {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.82);
+}
+.u-alerts-item small { font-size: 0.7rem; color: rgba(255, 255, 255, 0.6); }
+.u-alerts-sev {
+  align-self: flex-start;
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.u-alerts-sev.danger { background: rgba(255, 107, 74, 0.22); color: #ff9d8a; }
+.u-alerts-sev.warning { background: var(--u-yellow-soft); color: var(--u-yellow); }
+.u-alerts-sev.info { background: rgba(111, 195, 255, 0.2); color: var(--u-blue); }
 
 .u-unit {
   min-width: 64px;
@@ -353,8 +482,8 @@
 }
 .u-side-link svg { flex-shrink: 0; }
 .u-side-link:hover { background: rgba(255, 255, 255, 0.12); color: var(--u-yellow); }
-.u-side-link.active { background: var(--u-green); color: #fff; }
-.u-side-link.active:hover { color: #fff; background: var(--u-green-dark); }
+.u-side-link.active { background: var(--u-grad); color: #fff; box-shadow: 0 10px 22px -14px rgba(18, 165, 148, 1); }
+.u-side-link.active:hover { color: #fff; background: var(--u-grad-hover); }
 
 /* Ligne "Localités" : bouton ouvrant le sélecteur intégré */
 .u-side-pick {
@@ -458,7 +587,11 @@
   color: rgba(255, 255, 255, 0.75);
   min-height: 52px;
 }
-.u-bottomnav a.active { background: var(--u-green); color: #fff; }
+.u-bottomnav a.active {
+  background: var(--u-grad);
+  color: #fff;
+  box-shadow: 0 8px 18px -12px rgba(18, 165, 148, 1);
+}
 
 /* ---------------- Cartes verre ---------------- */
 .u-card {
@@ -473,7 +606,19 @@
   gap: 12px;
 }
 .u-card.soft { background: var(--u-glass-2); }
-.u-card.strong { background: var(--u-glass-3); }
+/* Carte « forte » (hero météo) : bordure en dégradé lumineux */
+.u-card.strong {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--u-glass-3), var(--u-glass-3)) padding-box,
+    linear-gradient(
+      135deg,
+      rgba(255, 216, 102, 0.8) 0%,
+      rgba(18, 165, 148, 0.65) 55%,
+      rgba(111, 195, 255, 0.5) 100%
+    )
+    border-box;
+}
 .u-card.plain { background: var(--u-glass-1); }
 
 .u-card-title { font-size: 1.1rem; font-weight: 700; }
@@ -504,8 +649,14 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
-.u-kpi .k-value { font-size: 2.1rem; font-weight: 800; line-height: 1.1; }
-.u-kpi .k-value small { font-size: 0.95rem; font-weight: 700; }
+.u-kpi .k-value {
+  font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums; /* chiffres alignés */
+}
+/* Unités (%, mm, km/h…) plus petites et discrètes */
+.u-kpi .k-value small { font-size: 0.9rem; font-weight: 700; color: rgba(255, 255, 255, 0.6); }
 
 /* ---------------- Boutons ---------------- */
 .u-btn {
@@ -514,26 +665,32 @@
   justify-content: center;
   gap: 8px;
   min-height: 46px;
-  padding: 10px 22px;
-  border-radius: var(--u-r-sm);
+  padding: 10px 24px;
+  border-radius: 999px; /* pill */
   border: 1px solid transparent;
-  background: var(--u-green);
+  background: var(--u-grad);
   color: #fff;
   font: inherit;
   font-size: 0.95rem;
   font-weight: 800;
   cursor: pointer;
+  box-shadow: 0 10px 24px -14px rgba(18, 165, 148, 0.9);
   transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
 }
-.u-btn:hover { background: var(--u-green-dark); transform: translateY(-1px); }
+.u-btn:hover {
+  background: var(--u-grad-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px -14px rgba(18, 165, 148, 1), 0 0 0 4px rgba(18, 165, 148, 0.22);
+}
+.u-btn:active { transform: translateY(0) scale(0.98); }
 .u-btn.block { width: 100%; }
-.u-btn.outline { background: transparent; border-color: rgba(255, 255, 255, 0.55); }
-.u-btn.outline:hover { background: rgba(255, 255, 255, 0.14); }
-.u-btn.danger { background: var(--u-danger); }
-.u-btn.danger:hover { background: #7d2416; }
-.u-btn.yellow { background: transparent; border-color: var(--u-yellow); color: var(--u-yellow); }
-.u-btn.yellow:hover { background: var(--u-yellow-soft); }
-.u-btn.sm { min-height: 44px; padding: 8px 16px; font-size: 0.88rem; }
+.u-btn.outline { background: transparent; border-color: rgba(255, 255, 255, 0.55); box-shadow: none; }
+.u-btn.outline:hover { background: rgba(255, 255, 255, 0.14); box-shadow: none; }
+.u-btn.danger { background: var(--u-danger); box-shadow: 0 10px 24px -14px rgba(155, 44, 28, 0.9); }
+.u-btn.danger:hover { background: #7d2416; box-shadow: 0 14px 30px -14px rgba(155, 44, 28, 1), 0 0 0 4px rgba(155, 44, 28, 0.25); }
+.u-btn.yellow { background: transparent; border-color: var(--u-yellow); color: var(--u-yellow); box-shadow: none; }
+.u-btn.yellow:hover { background: var(--u-yellow-soft); box-shadow: 0 0 0 4px rgba(255, 216, 102, 0.18); }
+.u-btn.sm { min-height: 44px; padding: 8px 18px; font-size: 0.88rem; }
 
 /* ---------------- Bandeau alerte ---------------- */
 .u-alert {
@@ -573,6 +730,17 @@
 
 /* ---------------- Carte météo principale ---------------- */
 .u-weather-hero { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+/* Chiffres alignés partout où l'on lit des données météo */
+.u-temp-xl,
+.u-temp-lg,
+.u-daycard .d-max,
+.u-daycard .d-min,
+.u-fav .f-temp,
+.u-table td,
+.u-rain-day .r-pop,
+.u-rain-day .r-mm {
+  font-variant-numeric: tabular-nums;
+}
 .u-temp-xl { font-size: 4.5rem; font-weight: 800; line-height: 1; }
 .u-temp-lg { font-size: 3.6rem; font-weight: 800; line-height: 1; }
 .u-meta { font-size: 0.82rem; line-height: 1.8; color: rgba(255, 255, 255, 0.9); }
@@ -788,6 +956,39 @@
 }
 .u-check input { width: 20px; height: 20px; min-height: auto; }
 
+/* Sélecteur segmenté (thème sombre / clair) — Paramètres */
+.u-seg {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--u-glass-2);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  align-self: flex-start;
+}
+.u-seg button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  min-height: 42px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.u-seg button:hover { background: rgba(255, 255, 255, 0.14); }
+.u-seg button.on {
+  background: var(--u-grad);
+  color: #fff;
+  box-shadow: 0 8px 18px -12px rgba(18, 165, 148, 1);
+}
+
 /* Ligne de case à cocher : libellé à gauche, case à droite (maquette 08) */
 .u-check-row {
   display: flex;
@@ -875,8 +1076,10 @@
   width: min(480px, 100%);
   max-height: 88vh;
   overflow-y: auto;
-  background: rgba(20, 34, 46, 0.97);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background:
+    linear-gradient(rgba(20, 34, 46, 0.97), rgba(20, 34, 46, 0.97)) padding-box,
+    linear-gradient(135deg, rgba(255, 216, 102, 0.7), rgba(18, 165, 148, 0.6)) border-box;
+  border: 1px solid transparent;
   border-radius: 26px;
   padding: 22px;
   display: flex;
@@ -991,6 +1194,150 @@
 }
 .u-suggestions button:disabled { opacity: 0.5; cursor: default; }
 
+/* ---------------- Carte météo réelle (tuiles + radar pluie) ---------------- */
+.u-wmap {
+  position: relative;
+  width: 100%;
+  height: clamp(380px, 58vh, 620px);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #dfe7ec; /* fond tuiles pendant le chargement */
+  cursor: grab;
+  touch-action: none; /* glisser = déplacer la carte (pas la page) */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.u-wmap.dragging { cursor: grabbing; }
+.u-wmap-tile {
+  position: absolute;
+  width: 256px;
+  height: 256px;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  border: 0;
+}
+.u-wmap-radar { opacity: 0.62; }
+
+/* Contrôles zoom / recentrer (pastilles sombres : lisibles sur l'imagerie) */
+.u-wmap-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 5;
+}
+.u-wmap-controls button {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(18, 33, 46, 0.88);
+  color: #fff;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.75);
+  transition: background 0.15s;
+}
+.u-wmap-controls button:hover { background: rgba(18, 33, 46, 0.98); }
+
+/* Barre radar : activation + curseur temporel */
+.u-wmap-radarctl {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  max-width: calc(100% - 70px);
+  background: rgba(18, 33, 46, 0.88);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.8);
+}
+.u-wmap-radarctl button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 999px;
+  transition: background 0.15s, opacity 0.15s;
+}
+.u-wmap-radarctl button:hover { background: rgba(255, 255, 255, 0.16); }
+.u-wmap-radarctl button.off { opacity: 0.55; }
+.u-wmap-radarctl input[type='range'] {
+  width: 120px;
+  min-height: auto;
+  height: 4px;
+  padding: 0;
+  accent-color: var(--u-teal);
+  background: rgba(255, 255, 255, 0.35);
+  border: 0;
+  border-radius: 4px;
+}
+.u-wmap-time {
+  font-variant-numeric: tabular-nums;
+  min-width: 44px;
+  text-align: right;
+  color: var(--u-yellow);
+}
+
+/* Légende + attribution */
+.u-wmap-legend {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 5;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: rgba(18, 33, 46, 0.85);
+  color: #fff;
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.u-wmap-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.u-wmap-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.u-wmap-attr {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 5;
+  background: rgba(18, 33, 46, 0.75);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.66rem;
+  padding: 4px 9px;
+  border-radius: 8px;
+}
+.u-wmap-attr a { color: inherit; text-decoration: underline; }
+
+/* Pastilles de localités sur la carte réelle */
+.u-wmap .u-pin { z-index: 4; transition: border-color 0.15s, background 0.15s, transform 0.15s; }
+.u-wmap .u-pin.sun { box-shadow: 0 0 0 4px rgba(255, 216, 102, 0.4); }
+.u-wmap .u-pin.rain { box-shadow: 0 0 0 4px rgba(111, 195, 255, 0.45); }
+.u-wmap .u-pin.selected { transform: translate(-50%, -50%) scale(1.07); }
+
 /* ---------------- Responsive ---------------- */
 @media (max-width: 900px) {
   .u-container { border-radius: 32px; padding: 18px; gap: 18px; }
@@ -1008,3 +1355,227 @@
   .u-kpi .k-value { font-size: 1.7rem; }
   .u-alert { padding: 12px 16px; }
 }
+
+/* ============================================================
+   THÈME CLAIR — activé par la classe .theme-light (Paramètres)
+   Même photo de fond, voile blanc ; surfaces verre blanches ;
+   textes sombres ; mêmes accents (vert/teal + doré assombri).
+   ============================================================ */
+.user-app.theme-light {
+  --u-text: #17242e;
+  --u-placeholder: #55656f;
+  --u-glass-0: rgba(255, 255, 255, 0.45);
+  --u-glass-1: rgba(255, 255, 255, 0.62);
+  --u-glass-2: rgba(255, 255, 255, 0.72);
+  --u-glass-3: rgba(255, 255, 255, 0.82);
+  --u-teal: #0e8578;
+  --u-teal-dark: #0b6b60;
+  /* Or lisible sur blanc (textes/bordures dorés) */
+  --u-gold-text: #8a6100;
+  --u-gold-line: #dda900;
+  /* Bleu pluie lisible sur blanc */
+  --u-blue-text: #1a7fc4;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(243, 247, 250, 0.9) 45%,
+      rgba(234, 244, 239, 0.9) 78%,
+      rgba(255, 255, 255, 0.9) 100%
+    ),
+    url('../assets/images/background-user.jpg') center / cover no-repeat,
+    #eef4f7;
+}
+
+/* ---- Textes secondaires (rgba blancs → encre douce) ---- */
+.user-app.theme-light .u-footer,
+.user-app.theme-light .u-note,
+.user-app.theme-light .u-page-head p,
+.user-app.theme-light .u-muted,
+.user-app.theme-light .u-meta,
+.user-app.theme-light .u-kpi .k-label,
+.user-app.theme-light .u-kpi .k-value small,
+.user-app.theme-light .u-daycard .d-min,
+.user-app.theme-light .u-daycard .d-pop,
+.user-app.theme-light .u-rain-day .r-date,
+.user-app.theme-light .u-fav .f-prov,
+.user-app.theme-light .u-notif-head span,
+.user-app.theme-light .u-side-foot,
+.user-app.theme-light .u-gauge .g-sub,
+.user-app.theme-light .u-legend,
+.user-app.theme-light .u-profile-meta,
+.user-app.theme-light .u-alerts-pop .pop-label,
+.user-app.theme-light .u-alerts-pop .empty,
+.user-app.theme-light .u-alerts-item p,
+.user-app.theme-light .u-alerts-item small {
+  color: rgba(23, 36, 46, 0.72);
+}
+.user-app.theme-light .u-side-foot b { color: var(--u-text); }
+.user-app.theme-light .u-chart-label { fill: rgba(23, 36, 46, 0.75); }
+.user-app.theme-light .u-chart-value { fill: #17242e; }
+
+/* ---- Conteneurs & panneaux ---- */
+.user-app.theme-light .u-container {
+  background: rgba(255, 255, 255, 0.68);
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 34px 70px -44px rgba(15, 23, 42, 0.45);
+}
+.user-app.theme-light th {
+  background: rgba(15, 23, 42, 0.05);
+  border-bottom-color: rgba(15, 23, 42, 0.12);
+}
+.user-app.theme-light td { border-bottom-color: rgba(15, 23, 42, 0.08); }
+.user-app.theme-light .u-card { border-color: rgba(15, 23, 42, 0.1); }
+.user-app.theme-light .u-kpi { border: 1px solid rgba(15, 23, 42, 0.08); }
+.user-app.theme-light .u-notif { border-color: rgba(15, 23, 42, 0.1); }
+
+/* ---- En-tête sticky ---- */
+.user-app.theme-light .u-nav {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 18px 36px -28px rgba(15, 23, 42, 0.55);
+}
+.user-app.theme-light .u-nav-btn { background: rgba(15, 23, 42, 0.07); }
+.user-app.theme-light .u-nav-btn:hover { background: rgba(15, 23, 42, 0.14); }
+.user-app.theme-light .u-nav-loc:hover { color: var(--u-gold-text); }
+.user-app.theme-light .u-search input {
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--u-text-dark);
+  border: 1px solid rgba(15, 23, 42, 0.14);
+}
+.user-app.theme-light .u-unit {
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.25);
+  color: var(--u-text);
+}
+.user-app.theme-light .u-unit:hover { background: rgba(15, 23, 42, 0.12); }
+
+/* ---- Focus des champs : anneau vert lisible sur blanc ---- */
+.user-app.theme-light input:focus,
+.user-app.theme-light select:focus,
+.user-app.theme-light textarea:focus {
+  border-color: var(--u-green);
+  box-shadow: 0 0 0 3px rgba(31, 111, 74, 0.18);
+}
+
+/* ---- Menu latéral ---- */
+.user-app.theme-light .u-sidebar {
+  background: rgba(255, 255, 255, 0.97);
+  border-right-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 30px 0 70px -46px rgba(15, 23, 42, 0.7);
+}
+.user-app.theme-light .u-side-head { border-bottom-color: rgba(15, 23, 42, 0.1); }
+.user-app.theme-light .u-side-brand small { color: var(--u-gold-text); }
+.user-app.theme-light .u-side-link { color: rgba(23, 36, 46, 0.9); }
+.user-app.theme-light .u-side-link:hover {
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--u-gold-text);
+}
+.user-app.theme-light .u-side-selects {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+.user-app.theme-light .u-side-foot { border-top-color: rgba(15, 23, 42, 0.1); }
+.user-app.theme-light .u-side-logout {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.2);
+  color: var(--u-text);
+}
+
+/* ---- Navigation basse ---- */
+.user-app.theme-light .u-bottomnav {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 16px 40px -24px rgba(15, 23, 42, 0.55);
+}
+.user-app.theme-light .u-bottomnav a { color: rgba(23, 36, 46, 0.72); }
+.user-app.theme-light .u-bottomnav a.active { color: #fff; }
+
+/* ---- Panneau d'alertes ---- */
+.user-app.theme-light .u-alerts-pop {
+  background: rgba(255, 255, 255, 0.98);
+  color: var(--u-text);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+.user-app.theme-light .u-alerts-pop .pop-label { background: rgba(255, 255, 255, 0.98); }
+.user-app.theme-light .u-alerts-badge { border-color: #fff; }
+.user-app.theme-light .u-alerts-place { border-bottom-color: rgba(15, 23, 42, 0.1); }
+.user-app.theme-light .u-alerts-place small { color: var(--u-teal-dark); }
+.user-app.theme-light .u-alerts-sev.danger { color: #b3341c; }
+.user-app.theme-light .u-alerts-sev.warning { color: var(--u-gold-text); }
+.user-app.theme-light .u-alerts-sev.info { color: var(--u-blue-text); }
+
+/* ---- Boutons ---- */
+.user-app.theme-light .u-btn.outline {
+  color: var(--u-green-dark);
+  border-color: rgba(23, 88, 57, 0.5);
+}
+.user-app.theme-light .u-btn.outline:hover { background: rgba(31, 111, 74, 0.1); }
+.user-app.theme-light .u-btn.ghost {
+  border-color: rgba(15, 23, 42, 0.28);
+  color: rgba(23, 36, 46, 0.85);
+}
+.user-app.theme-light .u-btn.ghost:hover { background: rgba(15, 23, 42, 0.07); }
+.user-app.theme-light .u-btn.yellow {
+  color: var(--u-gold-text);
+  border-color: var(--u-gold-line);
+}
+.user-app.theme-light .u-btn.yellow:hover { background: rgba(255, 216, 102, 0.35); }
+
+/* ---- Liens & onglets (jaune → or foncé) ---- */
+.user-app.theme-light .u-tabs a:hover,
+.user-app.theme-light .u-alert a:hover,
+.user-app.theme-light .u-alert button.u-link:hover {
+  color: var(--u-gold-text);
+}
+.user-app.theme-light .u-alert {
+  background: rgba(255, 216, 102, 0.32);
+  border-color: var(--u-gold-line);
+}
+.user-app.theme-light .u-suggestions button {
+  color: var(--u-gold-text);
+  border-color: var(--u-gold-line);
+}
+.user-app.theme-light .u-suggestions button:hover { background: rgba(255, 216, 102, 0.35); }
+
+/* ---- Sélecteur de thème (Paramètres) ---- */
+.user-app.theme-light .u-seg {
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+.user-app.theme-light .u-seg button:hover { background: rgba(15, 23, 42, 0.08); }
+.user-app.theme-light .u-seg button.on { background: var(--u-grad); color: #fff; }
+
+/* ---- Cartes jour / pluie / favoris ---- */
+.user-app.theme-light .u-daycard.selected { border-color: var(--u-gold-line); }
+.user-app.theme-light .u-rain-day.risk { border-color: var(--u-blue-pin); }
+.user-app.theme-light .u-rain-day .r-pop { color: var(--u-blue-text); }
+.user-app.theme-light .u-rain-day .r-mm { color: var(--u-gold-text); }
+.user-app.theme-light .u-rain-day .r-bar { background: var(--u-blue-pin); }
+
+/* ---- Chat ---- */
+.user-app.theme-light .u-bubble {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+}
+.user-app.theme-light .u-bubble.user { color: #fff; }
+.user-app.theme-light .u-chat-input input {
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--u-text-dark);
+  border: 1px solid rgba(15, 23, 42, 0.14);
+}
+
+/* ---- Modales ---- */
+.user-app.theme-light .u-modal {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.985), rgba(255, 255, 255, 0.985)) padding-box,
+    linear-gradient(135deg, rgba(221, 169, 0, 0.75), rgba(14, 133, 120, 0.6)) border-box;
+  color: var(--u-text);
+}
+.user-app.theme-light .u-modal-close { background: rgba(15, 23, 42, 0.08); color: var(--u-text); }
+.user-app.theme-light .u-modal-close:hover { background: rgba(15, 23, 42, 0.16); }
+
+/* ---- Messages profil ---- */
+.user-app.theme-light .u-photo-ok { color: var(--u-gold-text); }
+.user-app.theme-light .u-photo-err { color: #c0392b; }

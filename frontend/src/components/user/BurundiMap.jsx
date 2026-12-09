@@ -63,7 +63,7 @@ export default function BurundiMap({
   return (
     <div className="u-map u-map-tall">
       <svg viewBox="0 0 520 620" preserveAspectRatio="none" role="img" aria-label="Carte interactive du Burundi">
-        <path d={OUTLINE_TALL} fill="rgba(255,255,255,.28)" stroke="#fff" strokeWidth="2" />
+        <path d={OUTLINE_TALL} fill="rgba(255,255,255,.28)" stroke="currentColor" strokeWidth="2" />
       </svg>
       {cities.map((c) => (
         <button

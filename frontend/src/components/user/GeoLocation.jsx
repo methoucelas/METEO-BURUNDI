@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
+import { useUserPrefs } from '../../context/UserPrefsContext';
 
 /**
  * Localisation réelle de l'utilisateur (API de géolocalisation du navigateur).
- * Affiche « Tu es maintenant ici » + la ville trouvée (reverse geocoding gratuit).
+ * Affiche « vous etes » + la ville trouvée (reverse geocoding gratuit).
  * Repli : libellé passé en prop si la permission est refusée ou absente.
  */
 export default function GeoLocation({ fallback = 'Mukaza, Burundi' }) {
+  const { t } = useUserPrefs();
   const [state, setState] = useState({ status: 'loading', place: null });
 
   useEffect(() => {
@@ -45,17 +47,15 @@ export default function GeoLocation({ fallback = 'Mukaza, Burundi' }) {
 
   const label =
     state.status === 'loading'
-      ? 'Localisation en cours…'
+      ? t('geo.loading')
       : state.status === 'ok'
-        ? 'vous etes'
+        ? t('geo.here')
         : state.status === 'denied'
-          ? 'Localisation désactivée'
+          ? t('geo.off')
           : fallback;
 
   const title =
-    state.status === 'ok'
-      ? 'Position détectée par votre navigateur'
-      : 'Autorisez la localisation pour voir votre position réelle';
+    state.status === 'ok' ? t('geo.titleOk') : t('geo.titleDenied');
 
   return (
     <div className="u-nav-loc" title={title} aria-live="polite">
