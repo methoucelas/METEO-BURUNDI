@@ -31,6 +31,19 @@ async function isSubscribed(userId, localityId) {
   return rows.length > 0;
 }
 
+/**
+ * Tous les abonnements (tous utilisateurs) — utilisé par le scan planifie.
+ * @returns {Promise<Array<{user_id:number, locality_id:number, name:string}>>}
+ */
+async function listAllSubscriptions() {
+  return query(
+    `SELECT s.user_id, s.locality_id, l.name
+     FROM notification_subscriptions s
+     JOIN localities l ON l.id = s.locality_id
+     ORDER BY s.locality_id, s.user_id`
+  );
+}
+
 async function subscribe(userId, localityId) {
   const result = await query(
     'INSERT IGNORE INTO notification_subscriptions (user_id, locality_id) VALUES (?, ?)',
@@ -132,6 +145,7 @@ async function markAllAsRead(userId) {
 
 module.exports = {
   listSubscriptions,
+  listAllSubscriptions,
   isSubscribed,
   subscribe,
   unsubscribe,

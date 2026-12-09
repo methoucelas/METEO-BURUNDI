@@ -125,23 +125,38 @@ Toutes les réponses sont enveloppées : `{ success, message, data, meta }`.
 
 | Zone | Exemples de routes |
 |---|---|
+| Santé | `GET /api/health` (200 = OK, 503 = base inaccessible) |
 | Météo | `GET /api/weather/locality/:id`, `/api/weather/current` |
 | Alertes | `GET /api/alerts/locality/:id` |
 | Notifications | `GET /api/notifications` (avec `meta.unread`) |
 | Favoris | `GET/POST/DELETE /api/favorites` |
-| Auth | `POST /api/auth/login`, `/register`, `GET /api/auth/me` |
+| Auth | `POST /api/auth/login`, `/register`, `GET /api/auth/me`, `DELETE /auth/me` (suppression de compte) |
 | Admin | `GET /api/admin/stats`, `/api/admin/settings`, CRUD localités |
+
+### Tâches de fond (scheduler)
+
+Au démarrage, le serveur lance automatiquement (désactivable via `SCHEDULER=off`) :
+
+- **Scan des notifications** toutes les 30 min (`NOTIF_SCAN_MINUTES`) : détecte les
+  alertes météo des localités abonnées et génère les notifications (sans doublons) ;
+- **Purge des observations** toutes les 24 h (`PURGE_HOURS`) : supprime
+  `weather_observations` plus vieilles que `OBSERVATION_RETENTION_DAYS` (30 j par défaut).
+
+L'arrêt du serveur (SIGINT/SIGTERM) est propre : tâches de fond arrêtées,
+connexions HTTP puis pool MySQL fermés.
 
 ---
 
 ## Déploiement (checklist)
 
-1. `NODE_ENV=production` + `JWT_SECRET` fort + `DB_PASSWORD` + `CORS_ORIGIN` réel.
+1. `NODE_ENV=production` + `JWT_SECRET` fort + `DB_PASSWORD` + `CORS_ORIGIN` réel
+   (les origines sont **refusées par défaut en production** si `CORS_ORIGIN=*`).
 2. `npm run build` dans `frontend/` → servir `dist/` (nginx) **ou** le faire
    servir par Express.
 3. `npm start` dans `backend/` (PM2 ou service systemd recommandés).
-4. Sauvegarder la base régulièrement (`mysqldump meteo_burundi`).
-5. Les uploads (`backend/uploads/avatars/`) doivent être **persistants**
+4. Vérifier `GET /api/health` → `200` (monitoring / load balancer).
+5. Sauvegarder la base régulièrement (`mysqldump meteo_burundi`).
+6. Les uploads (`backend/uploads/avatars/`) doivent être **persistants**
    (volume dédié) — ils sont hors git.
 
 ---

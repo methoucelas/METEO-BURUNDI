@@ -21,10 +21,20 @@ const {
 } = require('./middleware/securityMiddleware');
 const { checkJwtSecret } = require('./utils/jwtSecret');
 const routes = require('./routes');
+const { testConnection, query } = require('./config/database');
 
 const app = express();
 
 app.disable('x-powered-by');
+
+// ---------- Proxy inverse (nginx...) ----------
+// 1 saut par defaut : rate-limit et logs voient la vraie IP client.
+// TRUST_PROXY=false|true|<nombre>|<subnet> pour adapter au deploiement.
+const tp = process.env.TRUST_PROXY;
+app.set(
+  'trust proxy',
+  tp === undefined ? 1 : tp === 'false' ? false : tp === 'true' ? true : isNaN(Number(tp)) ? tp : Number(tp)
+);
 
 // ---------- Securite ----------
 checkJwtSecret();
@@ -32,9 +42,27 @@ app.use(helmetMiddleware);
 app.use(globalLimiter);
 
 // ---------- Global middlewares ----------
+// CORS : origines listees en production (secures par defaut) ; large en dev.
+const corsList = (process.env.CORS_ORIGIN || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+const corsIsWideOpen = corsList.length === 0 || (corsList.length === 1 && corsList[0] === '*');
+if (process.env.NODE_ENV === 'production' && corsIsWideOpen) {
+  console.warn(
+    '⚠️  CORS : CORS_ORIGIN non restreint en production — aucune origine ' +
+      'cross-origin autorisée. Définissez vos domaines dans .env ' +
+      '(ex: https://meteo-burundi.bi).'
+  );
+}
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN && process.env.CORS_ORIGIN !== '*' ? process.env.CORS_ORIGIN.split(',') : true,
+    origin:
+      corsIsWideOpen && process.env.NODE_ENV === 'production'
+        ? false // prod sans liste : same-origin uniquement
+        : corsIsWideOpen
+          ? true // dev : tout autorise
+          : corsList,
   })
 );
 app.use(express.json({ limit: '1mb' }));
@@ -73,6 +101,26 @@ app.get('/', (req, res) => {
   });
 });
 
+// ---------- Healthcheck (load balancer, monitoring, demarrage Docker) ----------
+app.get('/api/health', async (req, res) => {
+  let db = 'down';
+  try {
+    await Promise.race([
+      testConnection(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000)),
+    ]);
+    db = 'up';
+  } catch {
+    db = 'down';
+  }
+  const ok = db === 'up';
+  res.status(ok ? 200 : 503).json({
+    success: ok,
+    message: ok ? 'OK' : 'Base de donnees inaccessible',
+    data: { status: ok ? 'ok' : 'degraded', db, uptime_s: Math.round(process.uptime()), version: '1.0.0' },
+  });
+});
+
 // ---------- Fichiers statiques (photos de profil) ----------
 const uploadsDir = path.join(__dirname, 'uploads', 'avatars');
 fs.mkdirSync(uploadsDir, { recursive: true });
@@ -86,10 +134,11 @@ app.use(errorHandler);
 
 // ---------- Demarrage ----------
 const PORT = Number(process.env.PORT) || 3000;
+const { pool } = require('./config/database');
+const { startScheduler, stopScheduler } = require('./services/schedulerService');
 
 async function start() {
   try {
-    const { testConnection, query } = require('./config/database');
     await testConnection();
     console.log('Connexion MySQL établie');
 
@@ -105,9 +154,37 @@ async function start() {
     console.warn('   Le serveur démarre quand même (certaines routes seront indisponibles).');
   }
 
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     console.log(`Serveur METEO-BURUNDI démarré sur http://localhost:${PORT}`);
+    startScheduler();
   });
+
+  // ---------- Arret propre (SIGINT/SIGTERM) : fin des taches de fond,
+  // fermeture du serveur HTTP puis du pool MySQL. ----------
+  let closing = false;
+  const shutdown = (signal) => {
+    if (closing) return;
+    closing = true;
+    console.log(`\n${signal} reçu — arrêt propre du serveur...`);
+    stopScheduler();
+    server.close(async () => {
+      try {
+        await pool.end();
+        console.log('Pool MySQL fermé.');
+      } catch {
+        /* deja ferme */
+      }
+      console.log('Serveur arrêté.');
+      process.exit(0);
+    });
+    // Filet de securite : si une connexion refuse de se terminer
+    setTimeout(() => {
+      console.error('Arrêt forcé (délai dépassé).');
+      process.exit(1);
+    }, 10000).unref();
+  };
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
 }
 
 start();
